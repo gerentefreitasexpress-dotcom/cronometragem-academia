@@ -126,6 +126,18 @@ input[type=text],input[type=number],select{width:100%;background:#0e1012;border:
 .pointbtn .d{display:block;color:var(--mut);font-size:13.5px;margin-top:4px}
 .pointbtn[aria-pressed="true"]{border-color:var(--lime);background:#171c0a}
 .pointbtn[aria-pressed="true"] .t{color:var(--lime)}
+.autopanel{border:2px solid var(--lime);background:#171c0a;border-radius:18px;padding:20px 16px;margin-top:12px;text-align:center}
+.autopanel .big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(30px,7vw,44px);font-weight:700;text-transform:uppercase;line-height:1.05;color:var(--lime)}
+.autopanel p{margin:8px auto 0;color:#d7dbd2;max-width:62ch}
+.flow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:16px}
+.flow .fstep{background:var(--panel2);border:1px solid #3a4416;color:var(--txt);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px}
+.flow .fstep:first-child,.flow .fstep:last-child{border-color:var(--lime);color:var(--lime)}
+.flow .farr{color:var(--lime);font-weight:800}
+.modehint{margin:10px 0 0;color:var(--mut);font-size:14px}
+.roster{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.roster li{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.roster .now{font-weight:800;color:var(--lime)}
+.roster .next{color:var(--mut);font-size:14px;margin-top:2px}
 .confirm{border-radius:20px;padding:30px 16px;text-align:center;border:2px solid var(--line);background:var(--panel2);margin-top:14px;min-height:190px;display:flex;flex-direction:column;justify-content:center}
 .confirm .who{font-family:"Barlow Condensed",sans-serif;font-size:clamp(38px,9vw,64px);font-weight:700;text-transform:uppercase;line-height:1}
 .confirm .what{font-size:19px;color:#d7dbd2;margin-top:8px}
@@ -293,8 +305,8 @@ footer{color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);margin
   <p class="lead"><strong>Individual</strong> (ex.: Murph), duplas, trios e quartetos — 5–8 por bateria, <strong>uma bateria em prova por vez</strong> — a próxima só larga depois que a anterior termina. Já vem com 2 baterias de exemplo editáveis.</p>
 
   <div class="card">
-    <h3>Formato da prova</h3>
-    <p class="mut small" style="margin:6px 0 10px">Corrida → Estação, repetindo. Padrão Hyrox é 8 + 8; para testar com as 5 tags, comece com 2 + 2. Trocar o formato reinicia os tempos da prova (equipes e vínculos ficam).</p>
+    <h3>Formato reserva (sem provas montadas)</h3>
+    <p class="mut small" style="margin:6px 0 10px">Com provas montadas na tela 3, a sequência automática do leitor segue aquela lista, exercício por exercício. Este formato corrida → estação só vale quando <strong>nenhuma prova</strong> está selecionada. Trocar o formato reinicia os tempos (equipes e vínculos ficam).</p>
     <div class="seg" id="pairs-seg" role="group" aria-label="Quantidade de corridas e estações"></div>
     <p class="mut small" id="pairs-desc" style="margin:10px 0 0"></p>
   </div>
@@ -404,7 +416,7 @@ footer{color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);margin
 <!-- ============ 4 CHECK-IN ============ -->
 <section class="tab" id="tab-checkin">
   <h2 style="font-size:38px;text-transform:uppercase">Check-in das pulseiras</h2>
-  <p class="lead">1 tag por atleta. Selecione o atleta e encoste a tag (ou toque numa tag simulada). No fim da bateria, devolva as tags para reutilizar na próxima.</p>
+  <p class="lead">1 tag por atleta. Selecione o atleta e encoste a tag (ou toque numa tag simulada). Depois disso, no Leitor (tela 5) é <strong>só encostar a pulseira</strong>: o sistema reconhece o atleta e registra sozinho largada, entrada da zona, saída da zona e chegada. No fim da bateria, devolva as tags para reutilizar na próxima.</p>
   <div class="card">
     <h3>1 · Selecione o atleta</h3>
     <div id="checkin-list" class="grid" style="margin-top:14px"></div>
@@ -425,19 +437,37 @@ footer{color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);margin
 
 <!-- ============ 5 LEITOR ============ -->
 <section class="tab" id="tab-leitor">
-  <h2 style="font-size:38px;text-transform:uppercase">Leitor de ponto</h2>
-  <p class="lead">Esta é a tela do celular fixo em cada ponto da arena. Escolha o ponto, ative o NFC e deixe o atleta encostar. Leitura repetida e fora de ordem são ignoradas com aviso.</p>
+  <h2 style="font-size:38px;text-transform:uppercase">Leitor — é só encostar</h2>
+  <p class="lead">A pulseira já está cadastrada no atleta (check-in, tela 4), então <strong>não precisa escolher nada</strong>: ative o NFC uma vez e o atleta só encosta. A sequência segue <strong>a lista de provas do dia</strong> (tela 3), exercício por exercício: a largada inicia o 1º exercício; ao voltar e bipar, fecha esse exercício e entra na zona do próximo; ao terminar e bipar de novo, sai da zona e já passa para o seguinte — até a chegada fechar o último.</p>
   <div id="reader-heat"></div>
-  <div class="pointgrid" id="point-grid" role="group" aria-label="Ponto de leitura"></div>
+  <div class="seg" id="reader-mode" role="group" aria-label="Modo do leitor" style="margin-top:14px">
+    <button type="button" data-mode="auto" aria-pressed="true">Automático — só encostar</button>
+    <button type="button" data-mode="manual" aria-pressed="false">Ponto fixo (manual)</button>
+  </div>
+  <p class="modehint" id="reader-mode-hint"></p>
+  <div class="autopanel" id="reader-auto">
+    <div class="big">Encostou, registrou</div>
+    <p>Cada encostada avança <strong>um exercício da lista do dia</strong>, na ordem montada na tela 3 — e marca o exercício fechado como completo na contagem. Em dupla, trio ou quarteto, a etapa só fecha quando <strong>o último integrante</strong> encostar — a tela mostra quem ainda falta.</p>
+    <div class="flow" id="reader-flow" aria-label="Ordem automática das etapas"></div>
+  </div>
+  <div id="reader-manual" hidden>
+    <p class="mut" style="margin:14px 0 10px">Use só quando este celular fica <strong>fixo num ponto da arena</strong> (um celular na entrada, outro na saída): escolha o ponto deste aparelho e ele só aceita passagens daquele ponto.</p>
+    <div class="pointgrid" id="point-grid" role="group" aria-label="Ponto fixo deste celular"></div>
+  </div>
   <div class="confirm" id="confirm-box" role="status" aria-live="polite">
     <div class="who" id="confirm-who">Aguardando</div>
-    <div class="what" id="confirm-what">Encoste a pulseira no leitor</div>
+    <div class="what" id="confirm-what">Encoste a pulseira — o sistema identifica o atleta e a etapa sozinho</div>
     <div class="prog" id="confirm-prog"></div>
+  </div>
+  <div class="card">
+    <h3>Onde cada atleta / equipe está</h3>
+    <p class="mut small" style="margin:6px 0 0">Exercício atual e o que a próxima encostada de cada um registra.</p>
+    <ul class="roster" id="reader-roster"></ul>
   </div>
   <div class="card">
     <h3>Leitura</h3>
     <div class="btnrow" style="margin-top:10px"><button class="btn primary" id="btn-nfc-3">Ativar leitura NFC</button></div>
-    <p class="mut small" style="margin:14px 0 0">Simular passagem (TAG-01…05 já vinculadas à Bateria 1 de exemplo):</p>
+    <p class="mut small" style="margin:14px 0 0">Testar sem NFC: toque no botão da tag do atleta — cada toque é uma encostada e avança a etapa automaticamente (TAG-01…05 já vinculadas à Bateria 1 de exemplo):</p>
     <div class="tagbtns" data-simtags></div>
     <div class="btnrow"><button class="btn" id="btn-undo-reader">Desfazer última leitura</button></div>
   </div>
@@ -758,6 +788,7 @@ try{
   S = raw ? JSON.parse(raw) : exampleState();
   if(!S || !Array.isArray(S.teams)) S = exampleState();
 }catch(e){ S = exampleState(); }
+if(S.readerMode!=="manual") S.readerMode="auto"; /* padrão: encostou, avançou sozinho */
 if(!S.wod || !Array.isArray(S.wod.items)) S.wod = murphWod();
 if(S.wod.scope!=="team" && S.wod.scope!=="athlete") S.wod.scope="athlete";
 S.teams.forEach(function(t){ if(!t.progress || typeof t.progress!=="object") t.progress={}; });
@@ -766,6 +797,7 @@ function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e)
 
 /* estado só da sessão */
 var curTab="teste", readerPoint="start", selectedAthlete=null, editingId=null, countTeamId=null;
+var lastAcceptedTag=null, lastAcceptedAt=0; /* anti-leitura-dupla do NFC no modo automático */
 var catalogFilter="todos", catalogQuery="", catalogDraft={};
 var nfcOn=false, audioCtx=null, confirmArm={};
 
@@ -803,17 +835,58 @@ function feedback(kind){
   else { beep(220,.25); buzz([120,60,120]); }
 }
 
-/* ================= lógica da prova ================= */
+/* ================= lógica da prova =================
+   A sequência automática de encostadas segue a LISTA DE PROVAS do dia
+   (tela 3), exercício por exercício:
+   · 1ª encostada = LARGADA, inicia o 1º exercício (ex.: corrida 1.600 m);
+   · ao voltar e bipar, fecha o exercício atual e já entra no próximo —
+     vindo da corrida é a ENTRADA DA ZONA do próximo exercício; terminando
+     um exercício de zona é a SAÍDA DA ZONA, já passando para o seguinte;
+   · a última encostada = CHEGADA, fecha o último exercício.
+   Sem provas montadas, volta ao formato corrida→estação (tela 2). */
+function itemLabel(it){
+  return it.name+" · "+fmtQty(it.qty)+" "+(UNIT_SHORT[it.unit]||it.unit);
+}
+function isRunItem(it){
+  return /corrida|esteira|shuttle|nata[çc][ãa]o/i.test(it.name||"");
+}
 function checkpoints(){
-  var cps=[{point:"start",label:"Largada"}];
-  for(var i=1;i<=S.pairs;i++){
-    cps.push({point:"in", label:"Entrada da zona — fecha Corrida "+i});
-    cps.push({point:"out",label:"Saída da zona — fecha Estação "+i});
+  var items=(S.wod&&S.wod.items)||[];
+  if(items.length){
+    var cps=[{point:"start",action:"LARGADA",closes:-1,starts:0,
+      short:"Largada → "+items[0].name,
+      label:"Largada — inicia "+itemLabel(items[0])}];
+    items.forEach(function(it,i){
+      var next=items[i+1];
+      if(!next){
+        cps.push({point:"start",action:"CHEGADA",closes:i,starts:-1,
+          short:"Chegada",
+          label:"Chegada — fecha "+itemLabel(it)});
+      }else{
+        var entering=isRunItem(it)&&!isRunItem(next);
+        var bothRun=isRunItem(it)&&isRunItem(next);
+        var action=entering?"ENTROU NA ZONA":(bothRun?"FECHOU O TRECHO":"SAIU DA ZONA");
+        cps.push({point:entering||bothRun?"in":"out",action:action,closes:i,starts:i+1,
+          short:(entering?"Entrada da zona":bothRun?"Fecha trecho":"Saída da zona")+" → "+next.name,
+          label:(entering?"Entrada da zona":bothRun?"Fecha o trecho":"Saída da zona")+
+            " — fecha "+itemLabel(it)+" · inicia "+itemLabel(next)});
+      }
+    });
+    return cps;
   }
-  cps.push({point:"start",label:"Chegada"});
-  return cps;
+  var cps2=[{point:"start",action:"LARGADA",closes:-1,starts:-1,short:"Largada",label:"Largada"}];
+  for(var i=1;i<=S.pairs;i++){
+    cps2.push({point:"in",action:"ENTROU NA ZONA",closes:-1,starts:-1,
+      short:"Entrada da zona",label:"Entrada da zona — fecha Corrida "+i});
+    cps2.push({point:"out",action:"SAIU DA ZONA",closes:-1,starts:-1,
+      short:"Saída da zona",label:"Saída da zona — fecha Estação "+i});
+  }
+  cps2.push({point:"start",action:"CHEGADA",closes:-1,starts:-1,short:"Chegada",label:"Chegada"});
+  return cps2;
 }
 function segmentNames(){
+  var items=(S.wod&&S.wod.items)||[];
+  if(items.length) return items.map(itemLabel);
   var names=[];
   for(var i=1;i<=S.pairs;i++){ names.push("Corrida "+i); names.push("Estação "+i); }
   names.push("Trecho final até a chegada");
@@ -832,10 +905,22 @@ function teamElapsed(t,now){
   return (t.finishedAt||now||Date.now()) - t.cpTimes[0];
 }
 function currentSegment(t){
-  var names=segmentNames();
+  /* em qual exercício/zona a equipe está agora */
+  var items=(S.wod&&S.wod.items)||[], names=segmentNames();
   if(t.finishedAt) return "Prova concluída";
-  if(t.cpIndex===0) return t.passed.length? "Largando — aguardando integrantes" : "Aguardando largada";
-  return names[t.cpIndex-1]||"—";
+  if(t.cpIndex===0) return t.passed.length? "Largando — aguardando integrantes" :
+    "Aguardando largada"+(items.length?" — 1º exercício: "+itemLabel(items[0]):"");
+  var cur=names[t.cpIndex-1];
+  if(!cur) return "—";
+  var zone=items.length?(isRunItem(items[t.cpIndex-1])?" (fora da zona)":" (na zona)"):"";
+  return "Agora: "+cur+zone;
+}
+function nextStepLabel(t){
+  /* o que a próxima encostada desta equipe registra */
+  if(t.finishedAt) return "Prova concluída — não precisa encostar de novo";
+  var cp=checkpoints()[t.cpIndex];
+  if(!cp) return "Sequência concluída";
+  return "Próxima encostada: "+cp.label;
 }
 function progressPct(t){
   var total=checkpoints().length-1;
@@ -912,9 +997,21 @@ function doCheckin(tag,source){
 
 function doReader(tag,source){
   var now=Date.now(), cps=checkpoints();
+  /* Modo automático (padrão): a tag já está cadastrada no atleta, então
+     encostar basta — o sistema identifica quem é e registra a PRÓXIMA
+     etapa daquela equipe: largada → entrada da zona → saída da zona → …
+     → chegada. Ninguém escolhe ponto. O modo manual (ponto fixo) só
+     serve para celular fixo num ponto da arena. */
+  var auto = S.readerMode!=="manual";
+  /* Pulseira encostada pode ser lida 2x pelo NFC: no automático, a
+     segunda leitura da mesma tag em até 4 s é ignorada em silêncio para
+     não pular uma etapa. Os botões de simulação não têm essa trava. */
+  if(auto && source==="NFC" && tag===lastAcceptedTag && now-lastAcceptedAt<4000) return;
   var found=findByTag(tag);
+  var point = (auto && found && !found.team.finishedAt && cps[found.team.cpIndex])
+    ? cps[found.team.cpIndex].point : readerPoint;
   function reject(title,detail,who){
-    S.passages.unshift({id:uid(),ts:now,tag:tag,point:readerPoint,status:"ignorada",detail:detail,
+    S.passages.unshift({id:uid(),ts:now,tag:tag,point:point,status:"ignorada",detail:detail,
       athlete:who||"—",team:found?found.team.name:"—"});
     save(); feedback("err");
     setConfirm("err",who||"Tag não reconhecida",detail,"");
@@ -927,25 +1024,47 @@ function doReader(tag,source){
     esc(team.name)+" é da Bateria "+team.heat+", mas a bateria em prova é a "+S.activeHeat+". Uma bateria por vez.",member.name);
   if(team.finishedAt) return reject("",""+esc(team.name)+" já concluiu a prova.",member.name);
   var expected=cps[team.cpIndex];
-  if(expected.point!==readerPoint) return reject("",
+  if(!expected) return reject("","A lista de provas mudou e "+esc(team.name)+" já passou da última etapa. Reinicie a prova na tela 2.",member.name);
+  point=expected.point; /* automático: a etapa é a próxima da equipe, sem escolha */
+  if(!auto && expected.point!==readerPoint) return reject("",
     "Fora de ordem: o próximo ponto de "+esc(team.name)+" é <b>"+esc(POINTS[expected.point].label)+"</b> ("+esc(expected.label)+").",member.name);
   if(team.passed.indexOf(member.id)>=0) return reject("",
-    "Leitura duplicada ignorada — "+esc(member.name)+" já passou neste ponto. Faltam: "+esc(missingNames(team).join(", "))+".",member.name);
+    "Leitura duplicada ignorada — "+esc(member.name)+" já registrou esta etapa ("+esc(expected.label)+"). Faltam encostar: "+esc(missingNames(team).join(", "))+".",member.name);
 
   /* aceita */
-  var snapshot={cpIndex:team.cpIndex,passed:team.passed.slice(),cpTimes:team.cpTimes.slice(),finishedAt:team.finishedAt};
+  var snapshot={cpIndex:team.cpIndex,passed:team.passed.slice(),cpTimes:team.cpTimes.slice(),
+    finishedAt:team.finishedAt,progress:JSON.parse(JSON.stringify(team.progress||{}))};
   team.passed.push(member.id);
   var count=team.passed.length, total=team.members.length, closed=false, segName="";
+  /* o que esta encostada significa, sincronizado com a lista de provas */
+  var action = expected.action || (team.cpIndex===0 ? "LARGADA" :
+    expected.point==="in" ? "ENTROU NA ZONA" : "SAIU DA ZONA");
+  var items=S.wod.items||[];
   if(count===total){
     closed=true;
     team.cpTimes.push(now);
-    segName = team.cpIndex===0 ? "Largada registrada" :
-      (expected.label==="Chegada" ? "Chegada — prova concluída" : segmentNames()[team.cpIndex-1]+" fechada");
-    if(expected.label==="Chegada") team.finishedAt=now;
+    if(action==="LARGADA"){
+      segName="Largada registrada"+(items.length?" — iniciou "+itemLabel(items[0]):"");
+    }else if(action==="CHEGADA"){
+      segName="Chegada — prova concluída"+
+        (expected.closes>=0&&items[expected.closes]?" (fechou "+itemLabel(items[expected.closes])+")":"");
+      team.finishedAt=now;
+    }else{
+      segName=action+
+        (expected.closes>=0&&items[expected.closes]?" — fechou "+itemLabel(items[expected.closes]):" — "+(segmentNames()[team.cpIndex-1]||"trecho")+" fechado")+
+        (expected.starts>=0&&items[expected.starts]?" · agora: "+itemLabel(items[expected.starts]):"");
+    }
+    /* sincroniza a contagem: bipar fechando o exercício marca a prova
+       como completa, com o horário desta encostada */
+    if(expected.closes>=0&&items[expected.closes]){
+      var closedItem=items[expected.closes];
+      team.progress[closedItem.id]={done:requiredFor(team,closedItem),doneAt:now};
+    }
     team.cpIndex++; team.passed=[];
   }
-  S.passages.unshift({id:uid(),ts:now,tag:tag,point:readerPoint,status:"válida",
-    detail:closed?segName:("passou em "+expected.label),
+  if(source==="NFC"){ lastAcceptedTag=tag; lastAcceptedAt=now; }
+  S.passages.unshift({id:uid(),ts:now,tag:tag,point:point,status:"válida",
+    detail:closed?segName:(action+" — aguardando o restante da equipe ("+expected.label+")"),
     athlete:member.name,team:team.name,teamId:team.id,snapshot:snapshot});
   save();
   if(closed){
@@ -960,16 +1079,22 @@ function doReader(tag,source){
         wodTxt="<br>Provas incompletas ("+ws.complete+"/"+ws.total+") — "+faltas.join(" · ")+". Confira na Contagem (tela 6).";
       }
     }
+    var nextTxt="";
+    if(team.finishedAt) nextTxt="<br><b>Prova concluída ✓</b> — não precisa encostar de novo.";
+    else if(cps[team.cpIndex]) nextTxt="<br>Próxima encostada registra sozinha: <b>"+esc(cps[team.cpIndex].label)+"</b>.";
     setConfirm("closed",member.name,
-      esc(team.name)+" · "+esc(segName)+(team.finishedAt?" · tempo total <b>"+fmtT(teamElapsed(team))+"</b>":"")+wodTxt,
-      count+" de "+total+(total===1?" — passagem registrada":" — trecho fechado"));
+      "<b>"+esc(action)+"</b> · "+esc(team.name)+" · "+esc(segName)+
+      (team.cpTimes.length>1?" · tempo de prova <b>"+fmtT(teamElapsed(team))+"</b>":"")+
+      wodTxt+nextTxt,
+      count+" de "+total+(total===1?" — etapa registrada automaticamente":" — etapa fechada"));
   }else{
     feedback("ok");
     setConfirm("ok",member.name,
-      esc(team.name)+" · "+esc(expected.label)+"<br>Faltam: <b>"+esc(missingNames(team).join(", "))+"</b>",
-      count+" de "+total+(total===1?" atleta passou":" integrantes passaram"));
+      "<b>"+esc(action)+"</b> · "+esc(team.name)+" · "+esc(expected.label)+
+      "<br>Faltam encostar para fechar esta etapa: <b>"+esc(missingNames(team).join(", "))+"</b>",
+      count+" de "+total+" integrantes registraram");
   }
-  renderReaderHeat(); renderAudit();
+  renderReader(); renderAudit();
 }
 function missingNames(team){
   return team.members.filter(function(m){return team.passed.indexOf(m.id)<0;}).map(function(m){return m.name;});
@@ -989,6 +1114,7 @@ function undoLast(){
   if(team && p.snapshot){
     team.cpIndex=p.snapshot.cpIndex; team.passed=p.snapshot.passed.slice();
     team.cpTimes=p.snapshot.cpTimes.slice(); team.finishedAt=p.snapshot.finishedAt;
+    if(p.snapshot.progress) team.progress=JSON.parse(JSON.stringify(p.snapshot.progress));
   }
   S.passages.splice(idx,1); save(); feedback("ok");
   setConfirm("","Leitura desfeita",esc(p.athlete)+" · "+esc(p.team)+" · "+esc(p.detail),"");
@@ -1438,9 +1564,11 @@ function renderPairs(){
   $("#pairs-seg").innerHTML=opts.map(function(n){
     return "<button type='button' data-pairs='"+n+"' aria-pressed='"+(S.pairs===n)+"'>"+n+" + "+n+"</button>";
   }).join("");
-  $("#pairs-desc").textContent="Formato atual: "+S.pairs+" corrida(s) e "+S.pairs+" estação(ões)"+
-    (S.pairs===8?" (padrão Hyrox)":" (reduzido para teste)")+
-    ". Pontos: Largada → "+segmentNames().join(" → ")+" → Chegada.";
+  $("#pairs-desc").textContent=S.wod.items.length
+    ? "Agora vale a lista de provas da tela 3 ("+S.wod.items.length+" exercícios): Largada → "+
+      segmentNames().join(" → ")+" → Chegada, uma encostada por exercício."
+    : "Sem provas montadas: formato reserva de "+S.pairs+" corrida(s) e "+S.pairs+" estação(ões)"+
+      (S.pairs===8?" (padrão Hyrox)":" (reduzido para teste)")+".";
   Array.prototype.forEach.call(document.querySelectorAll("[data-pairs]"),function(b){
     b.onclick=function(){
       var n=parseInt(b.getAttribute("data-pairs"),10);
@@ -1532,7 +1660,7 @@ function renderProvas(){
   $("#wod-summary").innerHTML = S.wod.items.length
     ? "<div class='summarylist'>"+S.wod.items.map(function(it,i){
         return "<span class='pill lime'>"+(i+1)+". "+esc(it.name)+" · "+fmtQty(it.qty)+" "+UNIT_SHORT[it.unit]+(it.detail?" · "+esc(it.detail):"")+"</span>";
-      }).join("")+"</div><p class='mut small' style='margin:10px 0 0'>Edite nome, quantidade, unidade e carga de cada uma nos cartões abaixo; use Subir/Descer para mudar a ordem do dia.</p>"
+      }).join("")+"</div><p class='mut small' style='margin:10px 0 0'><strong style='color:var(--lime)'>Esta ordem é a sequência automática do leitor:</strong> a 1ª encostada é a largada e inicia a prova 1; cada encostada seguinte fecha o exercício atual (entrada/saída da zona) e já entra no próximo; a última é a chegada. Edite nome, quantidade, unidade e carga nos cartões abaixo; use Subir/Descer para mudar a ordem do dia.</p>"
     : "<p class='empty'>Nenhuma prova selecionada ainda. Aplique um modelo pronto, adicione da biblioteca abaixo ou cadastre manualmente.</p>";
   var html="";
   if(!S.wod.items.length) html="<div class='card'><p class='empty'>Nenhuma prova selecionada. Escolha na biblioteca de Cross e HYROX abaixo.</p></div>";
@@ -1816,6 +1944,45 @@ function renderCheckin(){
 
 /* ================= render: leitor ================= */
 function renderReader(){
+  var auto = S.readerMode!=="manual";
+  Array.prototype.forEach.call(document.querySelectorAll("#reader-mode [data-mode]"),function(b){
+    var on = (b.getAttribute("data-mode")==="auto")===auto;
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.onclick=function(){
+      S.readerMode=b.getAttribute("data-mode")==="manual"?"manual":"auto";
+      save(); renderReader();
+      setConfirm("", S.readerMode==="auto"?"Modo automático":"Ponto fixo",
+        S.readerMode==="auto"
+          ? "É só encostar a pulseira: largada, entrada e saída de zona seguem sozinhas a lista de provas do dia, exercício por exercício."
+          : "Este celular só aceita passagens do ponto escolhido abaixo.",
+        "");
+    };
+  });
+  $("#reader-mode-hint").textContent = auto
+    ? "Modo automático ligado neste celular: ninguém escolhe ponto — cada atleta avança na sua própria ordem ao encostar."
+    : "Modo ponto fixo: este celular só registra o ponto escolhido. Volte para Automático para encostar e avançar sozinho.";
+  $("#reader-auto").hidden=!auto;
+  $("#reader-manual").hidden=auto;
+  /* ordem que cada pulseira segue sozinha: a lista de provas do dia */
+  $("#reader-flow").innerHTML=checkpoints().map(function(cp,i){
+    return (i?"<span class='farr' aria-hidden='true'>→</span>":"")+
+      "<span class='fstep' title='"+esc(cp.label)+"'>"+esc(cp.short||cp.label)+"</span>";
+  }).join("");
+  /* onde cada atleta/equipe da bateria em prova está, e o próximo passo */
+  var rosterEl=$("#reader-roster");
+  if(rosterEl){
+    var list=S.activeHeat!=null?teamsOfHeat(S.activeHeat):[];
+    rosterEl.innerHTML=list.length?list.map(function(t){
+      var el=teamElapsed(t);
+      return "<li><strong>"+esc(t.name)+"</strong> <span class='mut small'>"+CAT[t.cat]+" · "+
+        esc(t.members.map(function(m){return m.name;}).join(", "))+
+        (el!=null?" · "+fmt(el):"")+"</span>"+
+        "<div class='now'>"+esc(currentSegment(t))+"</div>"+
+        "<div class='next'>"+esc(nextStepLabel(t))+
+        (t.passed.length&&!t.finishedAt?" · faltam encostar: "+esc(missingNames(t).join(", ")):"")+
+        "</div></li>";
+    }).join(""):"<li class='empty'>Nenhuma bateria em prova. Libere uma bateria para ver onde cada atleta está.</li>";
+  }
   $("#point-grid").innerHTML=Object.keys(POINTS).map(function(k){
     return "<button type='button' class='pointbtn' data-point='"+k+"' aria-pressed='"+(readerPoint===k)+"'>"+
       "<span class='t'>"+POINTS[k].label+"</span><span class='d'>"+POINTS[k].desc+"</span></button>";
@@ -1870,7 +2037,7 @@ function renderTelao(){
     head.innerHTML="<div class='card' style='text-align:center;padding:22px 16px'>"+
       "<div class='telao-sub'>Bateria "+h+" em prova</div>"+
       "<div class='telao-clock' data-heat-clock='"+(t0||"")+"'>"+(t0?fmt(Date.now()-t0):"00:00")+"</div>"+
-      "<p class='mut' style='margin:4px 0 0'>"+(t0?"Tempo desde a primeira largada":"Aguardando largada no leitor (ponto Largada / Chegada)")+"</p></div>";
+      "<p class='mut' style='margin:4px 0 0'>"+(t0?"Tempo desde a primeira largada":"Aguardando largada no leitor — é só encostar a pulseira")+"</p></div>";
 
     var alertHtml="";
     list.forEach(function(t){
@@ -1887,8 +2054,9 @@ function renderTelao(){
       var el=teamElapsed(t);
       return "<article class='livecard'><h4>"+esc(t.name)+" <span class='pill'>"+CAT[t.cat]+"</span>"+
         (t.finishedAt?" <span class='pill ok'>concluiu</span>":"")+"</h4>"+
-        "<div class='mut small'>"+esc(currentSegment(t))+
-        (t.passed.length?" · "+t.passed.length+"/"+t.members.length+" passaram, faltam "+esc(missingNames(t).join(", ")):"")+"</div>"+
+        "<div class='mut small'><strong style='color:var(--lime)'>"+esc(currentSegment(t))+"</strong>"+
+        (t.passed.length?" · "+t.passed.length+"/"+t.members.length+" passaram, faltam "+esc(missingNames(t).join(", ")):"")+
+        "<br>"+esc(nextStepLabel(t))+"</div>"+
         "<div class='tm' data-team-timer='"+t.id+"'>"+(el==null?"--:--":fmt(el))+"</div>"+
         "<div class='bar'><i style='width:"+progressPct(t)+"%'></i></div>"+wodListHtml(t,false)+"</article>";
     }).join("") || "<p class='empty'>Sem atletas/equipes nesta bateria.</p>";
@@ -1896,7 +2064,7 @@ function renderTelao(){
     rankEl.innerHTML=rankTeams(list).map(function(t,i){
       var el=teamElapsed(t);
       return "<li><span class='pos'>"+(i+1)+"º</span><span><strong>"+esc(t.name)+"</strong> "+
-        "<span class='mut small'>"+CAT[t.cat]+" · "+esc(currentSegment(t))+"</span></span>"+
+        "<span class='mut small'>"+CAT[t.cat]+" · "+esc(currentSegment(t))+" · "+esc(nextStepLabel(t))+"</span></span>"+
         "<span class='rt' data-team-timer='"+t.id+"'>"+(el==null?"--:--":fmt(el))+"</span></li>";
     }).join("");
 
@@ -2099,12 +2267,14 @@ $("#wod-form").onsubmit=function(ev){
 function applyPreset(key,btn,label,build,okHtml){
   if(confirmArm[key]){
     S.wod=build();
-    S.teams.forEach(function(t){ t.progress={}; });
+    /* a sequência automática segue esta lista: trocar as provas reinicia
+       tempos e etapas para ninguém ficar no exercício errado */
+    resetRace();
     confirmArm[key]=false; btn.textContent=label;
     save(); renderAll();
     showMsg("#wod-msg","ok",okHtml);
   }else{
-    confirmArm[key]=true; btn.textContent="Confirmar: trocar provas e zerar contagens?";
+    confirmArm[key]=true; btn.textContent="Confirmar: trocar provas e reiniciar tempos/contagens?";
     setTimeout(function(){confirmArm[key]=false;btn.textContent=label;},4000);
   }
 }
