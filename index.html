@@ -1,0 +1,2199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Protótipo de cronometragem da academia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0b0c; --panel:#141618; --panel2:#1c1f22; --line:#2b2f33;
+  --txt:#f4f6f2; --mut:#a7adb3; --lime:#c6f135; --lime-d:#1a2405;
+  --cyan:#39d5e8; --amber:#ffb02e; --red:#ff4d4d; --green:#3ddc84;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Barlow",system-ui,sans-serif;font-size:16px;line-height:1.45;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{font:inherit}
+button{min-height:48px;cursor:pointer}
+h1,h2,h3{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing:.02em;line-height:1.05;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 14px 48px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(10,11,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1120px;margin:0 auto;padding:10px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(min-width:820px){.nav-in{grid-template-columns:repeat(8,1fr);gap:8px}}
+.nav-btn{background:var(--panel2);color:var(--mut);border:1px solid var(--line);border-radius:12px;font-weight:700;font-size:13px;padding:8px 2px;line-height:1.15}
+@media(min-width:820px){.nav-btn{font-size:14px;padding:8px 4px}}
+.nav-btn .n{display:block;font-size:11px;font-weight:600;opacity:.75}
+.nav-btn[aria-selected="true"]{background:var(--lime);color:var(--lime-d);border-color:var(--lime)}
+.nav-btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
+section.tab{display:none;padding-top:20px}
+section.tab.on{display:block}
+.lead{font-size:17px;color:#d7dbd2;max-width:72ch}
+.mut{color:var(--mut)} .small{font-size:13.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0}
+.card h2{font-size:30px;text-transform:uppercase}
+.card h3{font-size:22px;text-transform:uppercase}
+.grid{display:grid;gap:14px}
+@media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)}}
+
+/* hero teste */
+.hero{border:1px solid #3a4416;background:linear-gradient(160deg,#171c0a,#101214 60%);border-radius:20px;padding:22px 18px;margin-top:4px}
+.hero h1{font-size:clamp(38px,8vw,62px);text-transform:uppercase}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.steps{display:grid;gap:10px;margin:18px 0 4px}
+@media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:14px}
+.step b.num{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--lime);color:var(--lime-d);align-items:center;justify-content:center;font-size:16px;margin-bottom:8px}
+.step p{margin:0;color:#d7dbd2}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:700;padding:12px 18px;text-decoration:none}
+.btn.primary{background:var(--lime);color:var(--lime-d);border-color:var(--lime)}
+.btn.danger{background:#2a1010;color:#ffb3b3;border-color:#5a2222}
+.btn.warn{background:#2a1e08;color:#ffd28a;border-color:#5c4212}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.big{width:100%;font-size:21px;padding:18px;border-radius:18px;text-transform:uppercase;font-family:"Barlow Condensed",sans-serif;letter-spacing:.04em}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btnrow .btn{flex:1 1 auto}
+
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;background:var(--panel2)}
+.pill.ok{color:var(--green);border-color:#1e4d33}.pill.bad{color:#ff9c9c;border-color:#5a2222}.pill.warnp{color:#ffd28a;border-color:#5c4212}.pill.lime{color:var(--lime);border-color:#3a4416}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);display:inline-block}
+.dot.on{background:var(--green);box-shadow:0 0 0 4px rgba(61,220,132,.18)}
+
+.tagbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+@media(max-width:560px){.tagbtns{grid-template-columns:repeat(3,1fr)}.tagbtns button:last-child{grid-column:span 2}}
+.tagbtn{background:#0e1a1d;border:1px solid #1e4a52;color:var(--cyan);border-radius:14px;font-weight:800;font-family:ui-monospace,Menlo,monospace;font-size:15px;padding:14px 4px}
+.tagbtn:active{background:#123038}
+
+.bigread{text-align:center;padding:26px 14px;border-radius:18px;border:2px dashed var(--line);background:var(--panel2)}
+.bigread .serial{font-family:ui-monospace,Menlo,monospace;font-size:clamp(24px,6vw,40px);font-weight:700;word-break:break-all;color:var(--lime)}
+.bigread .when{color:var(--mut);margin-top:6px}
+.bigread.hit{border-style:solid;border-color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat .v{font-family:"Barlow Condensed",sans-serif;font-size:36px;font-weight:700;line-height:1}
+.stat .l{font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+
+ul.log{list-style:none;margin:12px 0 0;padding:0}
+ul.log li{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-top:1px solid var(--line);align-items:baseline;flex-wrap:wrap}
+ul.log .mono{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+ul.log time{color:var(--mut);font-size:13.5px;white-space:nowrap}
+.empty{color:var(--mut);padding:14px 0 4px}
+
+/* forms */
+label.f{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=number],select{width:100%;background:#0e1012;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px 14px;min-height:52px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 70px;background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:12px;font-weight:800;padding:12px 6px}
+.seg button[aria-pressed="true"]{background:var(--lime);color:var(--lime-d);border-color:var(--lime)}
+
+/* teams */
+.heat-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 4px}
+.heat-head h3{font-size:28px;text-transform:uppercase}
+.team{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+.team .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.team h4{margin:0;font-size:21px}
+.members{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+@media(min-width:700px){.members{grid-template-columns:1fr 1fr}}
+.members li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.chip{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:#0e1a1d;color:var(--cyan);border:1px solid #1e4a52;white-space:nowrap}
+.chip.none{background:transparent;color:var(--mut);border-color:var(--line)}
+.iconbtn{min-height:44px;padding:8px 14px;border-radius:10px}
+
+/* checkin */
+.athlete-btn{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);border:2px solid var(--line);color:var(--txt);border-radius:14px;padding:14px 16px;font-weight:700}
+.athlete-btn[aria-pressed="true"]{border-color:var(--lime);background:#171c0a}
+.athlete-btn .sub{display:block;font-weight:500;color:var(--mut);font-size:13.5px}
+.msg{border-radius:14px;padding:14px 16px;margin-top:14px;font-weight:600;display:none}
+.msg.show{display:block}
+.msg.ok{background:#0d2417;border:1px solid #1e4d33;color:#b9f4d2}
+.msg.err{background:#2a1010;border:1px solid #5a2222;color:#ffc4c4}
+.msg.info{background:#0e1a1d;border:1px solid #1e4a52;color:#c4f0f7}
+
+/* leitor */
+.pointgrid{display:grid;gap:10px}
+@media(min-width:700px){.pointgrid{grid-template-columns:repeat(3,1fr)}}
+.pointbtn{background:var(--panel2);border:2px solid var(--line);color:var(--txt);border-radius:16px;padding:18px 12px;text-align:center}
+.pointbtn .t{display:block;font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;text-transform:uppercase;line-height:1.05}
+.pointbtn .d{display:block;color:var(--mut);font-size:13.5px;margin-top:4px}
+.pointbtn[aria-pressed="true"]{border-color:var(--lime);background:#171c0a}
+.pointbtn[aria-pressed="true"] .t{color:var(--lime)}
+.confirm{border-radius:20px;padding:30px 16px;text-align:center;border:2px solid var(--line);background:var(--panel2);margin-top:14px;min-height:190px;display:flex;flex-direction:column;justify-content:center}
+.confirm .who{font-family:"Barlow Condensed",sans-serif;font-size:clamp(38px,9vw,64px);font-weight:700;text-transform:uppercase;line-height:1}
+.confirm .what{font-size:19px;color:#d7dbd2;margin-top:8px}
+.confirm .prog{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700;color:var(--lime);margin-top:10px}
+.confirm.ok{border-color:var(--green);background:#0d2417}
+.confirm.closed{border-color:var(--lime);background:#171c0a}
+.confirm.err{border-color:var(--red);background:#2a1010}
+.confirm.err .who{color:#ffb3b3}
+
+/* telão */
+.telao-clock{font-family:"Barlow Condensed",sans-serif;font-size:clamp(64px,16vw,120px);font-weight:700;line-height:.95;text-align:center;color:var(--lime);font-variant-numeric:tabular-nums}
+.telao-sub{text-align:center;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.alert{border:2px solid var(--amber);background:#241a06;border-radius:16px;padding:16px;margin:14px 0}
+.alert h3{color:var(--amber);font-size:26px;text-transform:uppercase}
+.alert p{margin:6px 0 0;font-size:17px}
+.livecard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.livecard .tm{font-family:"Barlow Condensed",sans-serif;font-size:52px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.livecard h4{margin:0 0 2px;font-size:20px}
+.bar{height:10px;background:#26292d;border-radius:999px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--lime);border-radius:999px;transition:width .3s}
+.rank{list-style:none;margin:10px 0 0;padding:0;counter-reset:r}
+.rank li{display:flex;gap:12px;align-items:baseline;padding:11px 2px;border-top:1px solid var(--line);flex-wrap:wrap}
+.rank .pos{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;color:var(--lime);min-width:34px}
+.rank .rt{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-weight:700}
+
+/* resultado */
+.segs{list-style:none;margin:12px 0 0;padding:0}
+.segs li{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-top:1px solid var(--line)}
+.segs .st{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.total{font-family:"Barlow Condensed",sans-serif;font-size:40px;font-weight:700;color:var(--lime);line-height:1}
+.wodrow{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.wodrow .idx{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;color:var(--lime)}
+.wodgrid{display:grid;gap:10px;margin-top:10px}
+@media(min-width:700px){.wodgrid{grid-template-columns:2fr 1fr 1fr}.wodgrid .full{grid-column:1/-1}}
+.countrow{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+.countrow.done{border-color:#1e4d33}
+.countrow .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.countrow h4{margin:0;font-size:22px}
+.bignum{font-family:"Barlow Condensed",sans-serif;font-size:54px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.bignum small{font-size:24px;color:var(--mut)}
+.stepbtns{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+@media(max-width:560px){.stepbtns{grid-template-columns:repeat(3,1fr)}}
+.stepbtn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:12px;font-weight:800;padding:14px 2px;font-size:16px}
+.stepbtn.plus{background:#171c0a;border-color:#3a4416;color:var(--lime)}
+.stepbtn:active{transform:translateY(1px)}
+.setrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.setrow input{flex:1 1 120px}
+.wodmini{list-style:none;margin:12px 0 0;padding:0}
+.wodmini li{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-top:1px solid var(--line);flex-wrap:wrap;font-size:14.5px}
+.wodmini .st{font-family:ui-monospace,Menlo,monospace;font-weight:700;white-space:nowrap}
+/* catálogo de provas */
+.catfilters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.catfilters button{flex:1 1 auto;background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:999px;font-weight:800;padding:10px 14px;font-size:14px}
+.catfilters button[aria-pressed="true"]{background:var(--lime);color:var(--lime-d);border-color:var(--lime)}
+.catgrid{display:grid;gap:10px;margin-top:14px}
+@media(min-width:700px){.catgrid{grid-template-columns:1fr 1fr}}
+.catrow{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.catrow .chead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.catrow h4{margin:0;font-size:18px;line-height:1.2}
+.catfields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.catfields .full{grid-column:1/-1}
+.catfields label{font-size:12.5px;font-weight:700;color:var(--mut);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.catfields input,.catfields select{min-height:46px;padding:10px 12px}
+.catrow .addbtn{width:100%;margin-top:12px}
+.summarylist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* modelos de Murph */
+.presetgrid{display:grid;gap:10px;margin-top:14px}
+@media(min-width:700px){.presetgrid{grid-template-columns:1fr 1fr}}
+.preset{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column}
+.preset h4{margin:8px 0 0;font-size:19px;line-height:1.2}
+.preset p{margin:6px 0 0;color:var(--mut);font-size:14.5px;flex:1}
+.preset .btn{width:100%;margin-top:12px}
+/* mini vídeo de execução */
+.demobtn{width:100%;margin-top:12px;background:#0e1a1d;border-color:#1e4a52;color:var(--cyan)}
+.catrow .addbtn{margin-top:8px}
+.demo-overlay{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.78);display:none;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.demo-overlay.on{display:flex}
+@media(min-width:700px){.demo-overlay{align-items:center}}
+.demo-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;width:100%;max-width:560px;max-height:92vh;overflow:auto}
+.demo-card h3{font-size:30px;text-transform:uppercase;padding-right:52px}
+.demo-stage{background:#0e1012;border:1px solid var(--line);border-radius:16px;margin-top:14px;overflow:hidden}
+.demo-stage svg{display:block;width:100%;height:auto}
+.demo-close{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:20px;font-weight:800}
+.demo-wrap{position:relative}
+.demo-cues{margin:14px 0 0;padding-left:22px;color:#d7dbd2}
+.demo-cues li{margin:6px 0}
+footer{color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);margin-top:36px;padding-top:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Telas do protótipo">
+  <div class="nav-in" role="tablist">
+    <button class="nav-btn" role="tab" data-tab="teste" aria-selected="true"><span class="n">1</span>Teste NFC</button>
+    <button class="nav-btn" role="tab" data-tab="equipes" aria-selected="false"><span class="n">2</span>Atletas</button>
+    <button class="nav-btn" role="tab" data-tab="provas" aria-selected="false"><span class="n">3</span>Provas</button>
+    <button class="nav-btn" role="tab" data-tab="checkin" aria-selected="false"><span class="n">4</span>Check-in</button>
+    <button class="nav-btn" role="tab" data-tab="leitor" aria-selected="false"><span class="n">5</span>Leitor</button>
+    <button class="nav-btn" role="tab" data-tab="contagem" aria-selected="false"><span class="n">6</span>Contagem</button>
+    <button class="nav-btn" role="tab" data-tab="telao" aria-selected="false"><span class="n">7</span>Telão</button>
+    <button class="nav-btn" role="tab" data-tab="resultado" aria-selected="false"><span class="n">8</span>Resultado</button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ============ 1 TESTE NFC ============ -->
+<section class="tab on" id="tab-teste">
+  <div class="hero">
+    <h1>Teste com suas <em>5 tags NFC</em></h1>
+    <p class="lead">Protótipo da cronometragem da academia — <strong>individual</strong> (ex.: Murph), dupla, trio e quarteto. 1 tag por atleta; nas equipes, o trecho só fecha quando <strong>o último integrante</strong> encosta. Use esta tela primeiro, quando as tags da Shopee chegarem.</p>
+    <div class="steps">
+      <div class="step"><b class="num">1</b><p>Abra esta página <strong>direto no Chrome do Android</strong>, sem moldura de outro site por cima (iPhone não lê NFC pelo navegador), e ligue o NFC do aparelho.</p></div>
+      <div class="step"><b class="num">2</b><p>Toque em <strong>“Ativar leitura NFC”</strong> e autorize, se o Chrome pedir. Se <strong>não aparecer pedido nenhum</strong>, veja o aviso e o diagnóstico abaixo do botão: pode ser permissão já liberada/negada — ou a página aberta <strong>dentro de uma moldura</strong>, onde o Chrome bloqueia o NFC sem pedir nada.</p></div>
+      <div class="step"><b class="num">3</b><p><strong>Encoste a tag</strong> na traseira do celular, perto da câmera. O código dela aparece aqui embaixo, com som e vibração.</p></div>
+    </div>
+    <div style="margin-top:18px">
+      <button class="btn primary big" id="btn-nfc">Ativar leitura NFC</button>
+      <p style="margin:12px 0 0"><span class="pill" id="nfc-status"><span class="dot" id="nfc-dot"></span><span id="nfc-status-txt">Verificando suporte…</span></span></p>
+      <p class="mut small" id="nfc-diag" style="margin:10px 0 0">Diagnóstico NFC: verificando…</p>
+      <div class="msg" id="nfc-msg" role="status"></div>
+      <div class="alert" id="nfc-frame-alert" role="alert" style="display:none">
+        <h3>NFC não ativa dentro desta moldura — não é o seu celular</h3>
+        <p>O link compartilhado abre este protótipo <strong>dentro de uma página do muse.ai</strong> (é a faixa com “Cadastre-se” no topo da tela). O Chrome só libera a leitura NFC em página aberta <strong>direto, sem moldura</strong> — por isso ele falha <strong>antes de pedir permissão</strong>, mesmo com o NFC do aparelho ligado. Não adianta mexer nas permissões aqui dentro: nenhum pedido vai aparecer.</p>
+        <p><strong>Para amanhã (31/12) funciona sem NFC:</strong> use os botões <strong>TAG-01…TAG-05</strong> no Check-in e no Leitor — o juiz toca no botão do atleta na passagem. Cronômetro, contagem, telão e resultado funcionam igual.</p>
+        <p>Para ler a tag de verdade, esta página precisa abrir <strong>direto no Chrome do Android, sem moldura</strong> (endereço próprio hospedado). Tentativa rápida: baixe a cópia em arquivo abaixo e abra o arquivo no Chrome — se lá o botão pedir permissão, o NFC funciona. Atenção: os cadastros feitos aqui não vão junto no arquivo.</p>
+        <div class="btnrow"><button class="btn warn" id="btn-download">Baixar cópia do protótipo (arquivo HTML)</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Última tag lida</h2>
+    <div class="bigread" id="bigread" style="margin-top:14px">
+      <div class="serial" id="last-serial">— nenhuma ainda —</div>
+      <div class="when" id="last-when">Encoste uma tag ou use a simulação abaixo</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="stat-total">0</div><div class="l">Leituras</div></div>
+      <div class="stat"><div class="v" id="stat-ok">0</div><div class="l">Sucesso</div></div>
+      <div class="stat"><div class="v" id="stat-tags">0</div><div class="l">Tags distintas</div></div>
+    </div>
+    <h3 style="margin-top:22px">Sem NFC agora? Simule</h3>
+    <p class="mut small" style="margin:6px 0 0">Estes botões fingem as 5 tags e funcionam em qualquer aparelho — dá para testar o fluxo inteiro (atletas, provas, check-in, leitor, contagem, telão, resultado) antes das tags chegarem. As equipes de exemplo já estão vinculadas a TAG-01…TAG-05.</p>
+    <div class="tagbtns" data-simtags></div>
+    <h3 style="margin-top:22px">Histórico de leituras</h3>
+    <ul class="log" id="test-log"></ul>
+    <div class="btnrow"><button class="btn" id="btn-clear-test">Limpar histórico do teste</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Encostou e nada aconteceu?</h3>
+    <p class="mut" style="margin:8px 0 0">Se ao encostar abrir a tela do sistema <strong>“Nova marca digitalizada / Marca vazia”</strong>, quem leu foi o celular, não este site — a leitura aqui <strong>não está ativa</strong>. Volte para o Chrome, toque em <strong>“Ativar leitura NFC”</strong>, espere o botão virar <strong>“Leitura NFC ativa ✓”</strong> e só então encoste a tag, sem sair desta página.</p>
+    <p class="mut" style="margin:8px 0 0">Tag em branco, sem nenhum registro gravado, às vezes é detectada mas não entrega código ao Chrome. Nesse caso grave um registro de teste nela uma única vez: toque no botão abaixo e encoste <strong>uma</strong> tag. Depois ative a leitura e teste de novo.</p>
+    <div class="btnrow"><button class="btn warn" id="btn-write">Gravar registro de teste numa tag</button></div>
+    <div class="msg" id="write-msg" role="status"></div>
+    <p class="mut small" style="margin-top:14px">Teste de aprovação sugerido: encoste cada uma das 5 tags umas 20–50 vezes, em ritmo de prova. Se ler rápido e sem falhar, o lote está aprovado. Cole a etiqueta por dentro de uma pulseira lisa ou cubra com fita transparente larga para aguentar suor e reutilização.</p>
+  </div>
+</section>
+
+<!-- ============ 2 EQUIPES ============ -->
+<section class="tab" id="tab-equipes">
+  <h2 style="font-size:38px;text-transform:uppercase">Atletas, equipes e baterias</h2>
+  <p class="lead"><strong>Individual</strong> (ex.: Murph), duplas, trios e quartetos — 5–8 por bateria, <strong>uma bateria em prova por vez</strong> — a próxima só larga depois que a anterior termina. Já vem com 2 baterias de exemplo editáveis.</p>
+
+  <div class="card">
+    <h3>Formato da prova</h3>
+    <p class="mut small" style="margin:6px 0 10px">Corrida → Estação, repetindo. Padrão Hyrox é 8 + 8; para testar com as 5 tags, comece com 2 + 2. Trocar o formato reinicia os tempos da prova (equipes e vínculos ficam).</p>
+    <div class="seg" id="pairs-seg" role="group" aria-label="Quantidade de corridas e estações"></div>
+    <p class="mut small" id="pairs-desc" style="margin:10px 0 0"></p>
+  </div>
+
+  <div id="teams-list"></div>
+
+  <form class="card" id="team-form">
+    <h3 id="form-title">Cadastrar atleta / equipe</h3>
+    <label class="f" for="f-name" id="f-name-label">Nome da equipe</label>
+    <input type="text" id="f-name" placeholder="Ex.: Equipe E" autocomplete="off">
+    <div class="grid grid2">
+      <div>
+        <label class="f" for="f-cat">Categoria</label>
+        <select id="f-cat">
+          <option value="1">Individual (1 atleta)</option>
+          <option value="2" selected>Dupla (2 atletas)</option>
+          <option value="3">Trio (3 atletas)</option>
+          <option value="4">Quarteto (4 atletas)</option>
+        </select>
+      </div>
+      <div>
+        <label class="f" for="f-heat">Bateria</label>
+        <input type="number" id="f-heat" min="1" max="30" value="1" inputmode="numeric">
+      </div>
+    </div>
+    <div id="f-members"></div>
+    <div class="msg" id="form-msg" role="status"></div>
+    <div class="btnrow">
+      <button type="submit" class="btn primary" id="form-save">Salvar</button>
+      <button type="button" class="btn" id="form-cancel" hidden>Cancelar edição</button>
+    </div>
+  </form>
+
+  <div class="card">
+    <h3>Recomeçar</h3>
+    <p class="mut small" style="margin:6px 0 0">Os dados ficam salvos neste aparelho/navegador para você fechar e continuar o teste depois.</p>
+    <div class="btnrow">
+      <button class="btn" id="btn-reset-race">Reiniciar prova (manter equipes e tags)</button>
+      <button class="btn" id="btn-examples">Restaurar exemplos</button>
+      <button class="btn danger" id="btn-clear-all">Limpar tudo e cadastrar do zero</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ 3 PROVAS ============ -->
+<section class="tab" id="tab-provas">
+  <h2 style="font-size:38px;text-transform:uppercase">Provas do evento</h2>
+  <p class="lead">Monte a prova do dia: escolha na <strong>biblioteca de Cross e HYROX</strong> quais exercícios e máquinas vão entrar, ajuste <strong>quantidade, unidade e carga</strong> de cada um e adicione. Depois de adicionado, <strong>tudo continua editável</strong> — nome, quantidade, unidade, carga, ordem — e a contagem do juiz (tela 6) usa exatamente essa lista.</p>
+
+  <div class="card">
+    <h3>Modelos prontos</h3>
+    <p class="mut small" style="margin:6px 0 0"><strong style="color:var(--lime)">Amanhã, 31/12 — Murph Adaptado Hyrox (Complexo B4), 06h15 e 12h30:</strong> 1.600 m de corrida · 100 burpees · 200 wall balls · 300 avanços · 1.600 m de corrida. Toque no botão para deixar o evento pronto; quantidades e cargas continuam editáveis. Aplicar qualquer modelo troca a lista atual e zera as contagens — depois é só editar quantidades, cargas e observações nos cartões.</p>
+    <div class="btnrow">
+      <button class="btn primary" id="btn-murph-adaptado">Murph Adaptado Hyrox — 31/12 · 06h15 e 12h30</button>
+    </div>
+    <h3 style="margin-top:24px">Todos os tipos de Murph</h3>
+    <p class="mut small" style="margin:6px 0 0">São <strong>13 tipos</strong> no total: o Adaptado Hyrox de amanhã, acima, e os 12 modelos abaixo — clássico, com colete, particionado, meio, quarto, scaled, strict, em dupla/equipe, nas máquinas e o dobro. Quantidade <strong>por atleta</strong>, exceto o em dupla/equipe, que é o <strong>total da equipe</strong> dividido entre os integrantes.</p>
+    <div class="presetgrid" id="murph-presets"></div>
+    <h3 style="margin-top:24px">Outros modelos</h3>
+    <p class="mut small" style="margin:6px 0 0"><strong>HYROX completo:</strong> 8 × corrida de 1.000 m, cada uma seguida de uma estação — SkiErg 1.000 m, Sled Push 50 m, Sled Pull 50 m, Burpee Broad Jump 80 m, Remo 1.000 m, Farmers Carry 200 m, Sandbag Lunges 100 m e Wall Balls 100 reps.</p>
+    <div class="btnrow">
+      <button class="btn" id="btn-hyrox">Aplicar HYROX completo</button>
+      <button class="btn danger" id="btn-clear-wod">Limpar provas do dia</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quantidade vale para…</h3>
+    <div class="seg" id="wod-scope" role="group" aria-label="Escopo da quantidade" style="margin-top:12px"></div>
+    <p class="mut small" id="wod-scope-desc" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="card">
+    <h3 id="wod-summary-title">Provas selecionadas para o dia</h3>
+    <div id="wod-summary"></div>
+  </div>
+  <div id="wod-list"></div>
+
+  <div class="card">
+    <h3>Biblioteca — Cross e HYROX</h3>
+    <p class="mut small" style="margin:6px 0 0">Busque ou filtre por tipo, ajuste a <strong>quantidade</strong>, a <strong>unidade</strong> e a <strong>carga/observação</strong>, toque em <strong>▶ Ver execução</strong> para assistir ao mini vídeo do movimento e em <strong>Adicionar ao dia</strong> para selecionar. Pode adicionar o mesmo exercício mais de uma vez (ex.: corrida entre estações). Não achou? Cadastre manualmente no formulário abaixo da biblioteca.</p>
+    <label class="f" for="cat-search">Buscar exercício ou máquina</label>
+    <input type="text" id="cat-search" placeholder="Ex.: sled, thruster, remo, muscle-up…" autocomplete="off">
+    <div class="catfilters" id="cat-filters" role="group" aria-label="Filtrar biblioteca"></div>
+    <p class="mut small" id="cat-count" style="margin:12px 0 0"></p>
+    <div class="catgrid" id="cat-list"></div>
+  </div>
+
+  <form class="card" id="wod-form">
+    <h3>Adicionar prova manual</h3>
+    <div class="wodgrid">
+      <div><label class="f" for="w-name">Nome da prova / exercício</label>
+      <input type="text" id="w-name" placeholder="Ex.: Pull-ups" autocomplete="off"></div>
+      <div><label class="f" for="w-qty">Quantidade</label>
+      <input type="number" id="w-qty" min="1" step="1" placeholder="100" inputmode="numeric"></div>
+      <div><label class="f" for="w-unit">Unidade</label>
+      <select id="w-unit"></select></div>
+      <div class="full"><label class="f" for="w-detail">Carga / observação (editável)</label>
+      <input type="text" id="w-detail" placeholder="Ex.: 43 kg masc. · 29 kg fem." autocomplete="off"></div>
+    </div>
+    <div class="msg" id="wod-msg" role="status"></div>
+    <div class="btnrow"><button type="submit" class="btn primary">Adicionar prova</button></div>
+  </form>
+</section>
+
+<!-- ============ 4 CHECK-IN ============ -->
+<section class="tab" id="tab-checkin">
+  <h2 style="font-size:38px;text-transform:uppercase">Check-in das pulseiras</h2>
+  <p class="lead">1 tag por atleta. Selecione o atleta e encoste a tag (ou toque numa tag simulada). No fim da bateria, devolva as tags para reutilizar na próxima.</p>
+  <div class="card">
+    <h3>1 · Selecione o atleta</h3>
+    <div id="checkin-list" class="grid" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h3>2 · Encoste a tag</h3>
+    <p class="mut" id="checkin-hint" style="margin:8px 0 0">Nenhum atleta selecionado ainda.</p>
+    <div class="btnrow"><button class="btn primary" id="btn-nfc-2">Ativar leitura NFC</button></div>
+    <p class="mut small" style="margin:14px 0 0">Ou simule a tag:</p>
+    <div class="tagbtns" data-simtags></div>
+    <div class="msg" id="checkin-msg" role="status"></div>
+    <div class="btnrow">
+      <button class="btn" id="btn-quicklink">Vincular TAG-01…05 à Bateria 1</button>
+      <button class="btn warn" id="btn-return-all">Devolver todas as tags</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 LEITOR ============ -->
+<section class="tab" id="tab-leitor">
+  <h2 style="font-size:38px;text-transform:uppercase">Leitor de ponto</h2>
+  <p class="lead">Esta é a tela do celular fixo em cada ponto da arena. Escolha o ponto, ative o NFC e deixe o atleta encostar. Leitura repetida e fora de ordem são ignoradas com aviso.</p>
+  <div id="reader-heat"></div>
+  <div class="pointgrid" id="point-grid" role="group" aria-label="Ponto de leitura"></div>
+  <div class="confirm" id="confirm-box" role="status" aria-live="polite">
+    <div class="who" id="confirm-who">Aguardando</div>
+    <div class="what" id="confirm-what">Encoste a pulseira no leitor</div>
+    <div class="prog" id="confirm-prog"></div>
+  </div>
+  <div class="card">
+    <h3>Leitura</h3>
+    <div class="btnrow" style="margin-top:10px"><button class="btn primary" id="btn-nfc-3">Ativar leitura NFC</button></div>
+    <p class="mut small" style="margin:14px 0 0">Simular passagem (TAG-01…05 já vinculadas à Bateria 1 de exemplo):</p>
+    <div class="tagbtns" data-simtags></div>
+    <div class="btnrow"><button class="btn" id="btn-undo-reader">Desfazer última leitura</button></div>
+  </div>
+</section>
+
+
+<!-- ============ 6 CONTAGEM ============ -->
+<section class="tab" id="tab-contagem">
+  <h2 style="font-size:38px;text-transform:uppercase">Contagem do juiz</h2>
+  <p class="lead">Lance quanto cada atleta/equipe já completou em cada prova. O sistema mostra <strong>quanto falta</strong>, se <strong>completou a quantidade necessária</strong> e o <strong>tempo em que terminou</strong> cada prova. Contar aqui não para o cronômetro nem substitui a passagem na chegada.</p>
+  <div class="card">
+    <h3>1 · Selecione o atleta / equipe</h3>
+    <div id="count-teams" class="grid" style="margin-top:14px"></div>
+  </div>
+  <div id="count-body"></div>
+  <div class="msg" id="count-msg" role="status"></div>
+</section>
+
+<!-- ============ 7 TELÃO ============ -->
+<section class="tab" id="tab-telao">
+  <div id="telao-head"></div>
+  <div id="telao-alerts"></div>
+  <div class="grid grid2" id="telao-teams" style="margin-top:14px"></div>
+  <div class="card">
+    <h3>Ranking parcial da bateria</h3>
+    <ol class="rank" id="telao-rank"></ol>
+  </div>
+  <div class="card">
+    <h3>Mesa de controle</h3>
+    <p class="mut small" style="margin:6px 0 0">Trava do formato: a próxima bateria só é liberada depois que a atual é encerrada.</p>
+    <div id="telao-controls"></div>
+    <div class="msg" id="telao-msg" role="status"></div>
+  </div>
+</section>
+
+<!-- ============ 8 RESULTADO ============ -->
+<section class="tab" id="tab-resultado">
+  <h2 style="font-size:38px;text-transform:uppercase">Resultado</h2>
+  <p class="lead">Tempo total, parciais e, por prova: <strong>necessário, completado, quanto faltou, se completou</strong> e o <strong>tempo de término</strong>. Ranking separado por categoria — Individual, Dupla, Trio e Quarteto.</p>
+  <div id="result-rankings"></div>
+  <div id="result-teams"></div>
+  <div class="card">
+    <h3>Auditoria — log de passagens</h3>
+    <p class="mut small" style="margin:6px 0 0">Toda leitura registrada, incluindo as ignoradas. Quem não passou num ponto volta e completa o trecho com o tempo correndo — sem acréscimo nem desclassificação automática.</p>
+    <ul class="log" id="audit-log"></ul>
+    <div class="btnrow">
+      <button class="btn warn" id="btn-undo">Desfazer última leitura válida</button>
+      <button class="btn" id="btn-copy">Copiar resultado (texto)</button>
+    </div>
+    <div class="msg" id="result-msg" role="status"></div>
+  </div>
+</section>
+
+<div class="demo-overlay" id="demo-overlay" role="dialog" aria-modal="true" aria-labelledby="demo-title">
+  <div class="demo-card demo-wrap">
+    <button type="button" class="demo-close" id="demo-close" aria-label="Fechar demonstração">×</button>
+    <p class="mut small" style="margin:0;text-transform:uppercase;letter-spacing:.07em;font-weight:800" id="demo-kicker">Execução do movimento</p>
+    <h3 id="demo-title">Exercício</h3>
+    <div class="demo-stage" id="demo-stage" aria-label="Animação demonstrativa do movimento"></div>
+    <ol class="demo-cues" id="demo-cues"></ol>
+    <p class="mut small" style="margin:14px 0 0">Animação demonstrativa em loop (poucos segundos). O padrão válido no dia é o do regulamento do seu evento — carga, amplitude e repetições continuam editáveis na lista.</p>
+    <div class="btnrow"><button type="button" class="btn primary" id="demo-ok">Entendi, voltar</button></div>
+  </div>
+</div>
+
+<footer>Protótipo para teste com 5 tags — dados salvos só neste aparelho. Individual, dupla, trio e quarteto; regra anti-corte: todos encostam em todos os pontos e o trecho só fecha com o último integrante.</footer>
+</div>
+
+<script>
+"use strict";
+/* ================= estado ================= */
+var LS_KEY = "prototipo-cronometragem-v1";
+var POINTS = {
+  start: {label:"Largada / Chegada", desc:"Abre a prova e fecha na chegada"},
+  in:    {label:"Entrada da zona",   desc:"Fecha a corrida"},
+  out:   {label:"Saída da zona",     desc:"Fecha a estação"}
+};
+var CAT = {1:"Individual",2:"Dupla",3:"Trio",4:"Quarteto"};
+var UNITS = {reps:"repetições",m:"metros",cal:"calorias",s:"segundos",voltas:"voltas",kg:"kg (carga)"};
+var UNIT_SHORT = {reps:"reps",m:"m",cal:"cal",s:"s",voltas:"voltas",kg:"kg"};
+function murphWod(){
+  return {scope:"athlete",items:[
+    {id:uid(),name:"Corrida (início)",qty:1600,unit:"m"},
+    {id:uid(),name:"Pull-ups",qty:100,unit:"reps"},
+    {id:uid(),name:"Push-ups",qty:200,unit:"reps"},
+    {id:uid(),name:"Squats",qty:300,unit:"reps"},
+    {id:uid(),name:"Corrida (final)",qty:1600,unit:"m"}
+  ]};
+}
+
+/* ================= biblioteca Cross + HYROX =================
+   HYROX: 8 estações oficiais, cada uma após 1 km de corrida.
+   Cross: ginástica, barra/levantamento, máquinas/cardio e implementos.
+   Quantidade/unidade/carga são só o ponto de partida — tudo editável. */
+var CATALOG_CATS = {hyrox:"HYROX oficial",cardio:"Máquinas e cardio",gin:"Ginástica / peso corporal",
+  barra:"Barra e levantamento",impl:"Halteres, KB e implementos"};
+function ci(cat,name,qty,unit,detail){ return {cat:cat,name:name,qty:qty,unit:unit,detail:detail||""}; }
+var CATALOG = [
+  /* HYROX oficial */
+  ci("hyrox","Corrida (HYROX)",1000,"m","antes de cada estação"),
+  ci("hyrox","SkiErg",1000,"m",""),
+  ci("hyrox","Sled Push (empurrar trenó)",50,"m","152 kg masc. open · 102 kg fem. open (com trenó)"),
+  ci("hyrox","Sled Pull (puxar trenó)",50,"m","103 kg masc. open · 78 kg fem. open (com trenó)"),
+  ci("hyrox","Burpee Broad Jump",80,"m",""),
+  ci("hyrox","Remo (RowErg)",1000,"m",""),
+  ci("hyrox","Farmers Carry",200,"m","2×24 kg masc. open · 2×16 kg fem. open"),
+  ci("hyrox","Sandbag Lunges",100,"m","20 kg masc. open · 10 kg fem. open"),
+  ci("hyrox","Wall Balls",100,"reps","6 kg masc. open · 4 kg fem. open"),
+  /* máquinas e cardio */
+  ci("cardio","Corrida (rua / esteira)",400,"m",""),
+  ci("cardio","Shuttle Run",100,"m","ida e volta"),
+  ci("cardio","Remo — calorias",20,"cal",""),
+  ci("cardio","SkiErg — calorias",20,"cal",""),
+  ci("cardio","Air Bike / Echo Bike",20,"cal",""),
+  ci("cardio","BikeErg",1000,"m",""),
+  ci("cardio","Esteira curva (Assault Runner)",400,"m",""),
+  ci("cardio","Double Unders (corda dupla)",50,"reps",""),
+  ci("cardio","Single Unders (corda simples)",100,"reps",""),
+  ci("cardio","Corda Naval (Battle Ropes)",30,"s",""),
+  ci("cardio","Natação",100,"m",""),
+  ci("cardio","Escada / Stair Climber",50,"cal",""),
+  /* ginástica / peso corporal */
+  ci("gin","Pull-ups (barra fixa)",10,"reps",""),
+  ci("gin","Chest-to-Bar Pull-ups",10,"reps",""),
+  ci("gin","Bar Muscle-Ups",5,"reps",""),
+  ci("gin","Ring Muscle-Ups",5,"reps",""),
+  ci("gin","Ring Rows",15,"reps",""),
+  ci("gin","Toes-to-Bar",15,"reps",""),
+  ci("gin","Knees-to-Elbows",15,"reps",""),
+  ci("gin","Push-ups (flexões)",20,"reps",""),
+  ci("gin","Handstand Push-Ups (HSPU)",10,"reps",""),
+  ci("gin","Wall Walks",5,"reps",""),
+  ci("gin","Handstand Walk",10,"m",""),
+  ci("gin","Rope Climb (subida na corda)",3,"reps",""),
+  ci("gin","Legless Rope Climb",2,"reps","sem ajuda das pernas"),
+  ci("gin","Box Jumps",15,"reps","caixa 60/50 cm"),
+  ci("gin","Box Step-Ups",20,"reps","caixa 60/50 cm"),
+  ci("gin","Burpees",15,"reps",""),
+  ci("gin","Bar-Facing Burpees",15,"reps",""),
+  ci("gin","Burpee Box Jump-Overs",10,"reps","caixa 60/50 cm"),
+  ci("gin","Air Squats",30,"reps",""),
+  ci("gin","Pistol Squats",10,"reps","alternando as pernas"),
+  ci("gin","Avanços / Walking Lunges",20,"reps",""),
+  ci("gin","Sit-Ups (abdominais)",25,"reps",""),
+  ci("gin","GHD Sit-Ups",15,"reps",""),
+  ci("gin","Back Extensions (GHD)",15,"reps",""),
+  ci("gin","Dips (paralelas)",10,"reps",""),
+  ci("gin","Ring Dips (argolas)",10,"reps",""),
+  ci("gin","Prancha (Plank)",60,"s",""),
+  /* barra e levantamento */
+  ci("barra","Thrusters",15,"reps","43 kg masc. · 29 kg fem."),
+  ci("barra","Deadlift (levantamento terra)",10,"reps","102 kg masc. · 70 kg fem."),
+  ci("barra","Sumo Deadlift High Pull",15,"reps","34 kg masc. · 25 kg fem."),
+  ci("barra","Clean",10,"reps","61 kg masc. · 43 kg fem."),
+  ci("barra","Power Clean",10,"reps","61 kg masc. · 43 kg fem."),
+  ci("barra","Hang Power Clean",10,"reps","52 kg masc. · 34 kg fem."),
+  ci("barra","Squat Clean",10,"reps","61 kg masc. · 43 kg fem."),
+  ci("barra","Clean & Jerk",10,"reps","61 kg masc. · 43 kg fem."),
+  ci("barra","Snatch",10,"reps","52 kg masc. · 34 kg fem."),
+  ci("barra","Power Snatch",10,"reps","43 kg masc. · 29 kg fem."),
+  ci("barra","Hang Power Snatch",10,"reps","43 kg masc. · 29 kg fem."),
+  ci("barra","Push Jerk",10,"reps","61 kg masc. · 43 kg fem."),
+  ci("barra","Push Press",10,"reps","52 kg masc. · 34 kg fem."),
+  ci("barra","Strict Press (shoulder press)",10,"reps","43 kg masc. · 29 kg fem."),
+  ci("barra","Front Squat",10,"reps","61 kg masc. · 43 kg fem."),
+  ci("barra","Back Squat",10,"reps","84 kg masc. · 61 kg fem."),
+  ci("barra","Overhead Squat",10,"reps","43 kg masc. · 29 kg fem."),
+  ci("barra","Bench Press (supino)",10,"reps","61 kg masc. · 43 kg fem."),
+  ci("barra","Medicine Ball Clean",15,"reps","9 kg masc. · 6 kg fem."),
+  ci("barra","Carga máxima (1RM)",1,"kg","anotar o maior peso levantado"),
+  /* halteres, KB e implementos */
+  ci("impl","Dumbbell Snatch",20,"reps","22,5 kg masc. · 15 kg fem. (alternando)"),
+  ci("impl","Dumbbell Clean & Jerk",15,"reps","22,5 kg masc. · 15 kg fem."),
+  ci("impl","Dumbbell Thrusters",15,"reps","2×22,5 kg masc. · 2×15 kg fem."),
+  ci("impl","Devil Press",10,"reps","2×22,5 kg masc. · 2×15 kg fem."),
+  ci("impl","Dumbbell Box Step-Ups",20,"reps","22,5 kg masc. · 15 kg fem. · caixa 60/50 cm"),
+  ci("impl","Kettlebell Swing (russo)",20,"reps","24 kg masc. · 16 kg fem."),
+  ci("impl","Kettlebell Swing (americano)",20,"reps","24 kg masc. · 16 kg fem."),
+  ci("impl","Kettlebell Snatch",20,"reps","24 kg masc. · 16 kg fem."),
+  ci("impl","Goblet Squat",20,"reps","24 kg masc. · 16 kg fem."),
+  ci("impl","Farmers Carry (halteres/KB)",50,"m","2×24 kg masc. · 2×16 kg fem."),
+  ci("impl","Sandbag Clean",10,"reps","carga do evento"),
+  ci("impl","Sandbag Carry (carregar saco)",50,"m","carga do evento"),
+  ci("impl","Sandbag over Shoulder",10,"reps","carga do evento"),
+  ci("impl","Yoke Carry",20,"m","carga do evento"),
+  ci("impl","Tire Flip (virar pneu)",10,"reps",""),
+  ci("impl","Sled Drag (arrastar trenó)",25,"m","carga do evento")
+];
+CATALOG.forEach(function(c,i){ c.id="cat"+i; });
+function murphAdaptadoWod(){
+  /* Evento real: Murph Adaptado Hyrox, 31/12, 06h15 e 12h30, Complexo B4.
+     Quantidade por atleta (como no Murph); tudo editável depois de aplicar. */
+  return {scope:"athlete",items:[
+    {id:uid(),name:"Corrida (início)",qty:1600,unit:"m",detail:"Murph Adaptado Hyrox · 31/12 · 06h15 e 12h30"},
+    {id:uid(),name:"Burpees",qty:100,unit:"reps",detail:""},
+    {id:uid(),name:"Wall Balls",qty:200,unit:"reps",detail:"carga do evento (editar)"},
+    {id:uid(),name:"Avanços (lunges)",qty:300,unit:"reps",detail:""},
+    {id:uid(),name:"Corrida (final)",qty:1600,unit:"m",detail:""}
+  ]};
+}
+function hyroxWod(){
+  var stations=[
+    ["SkiErg",1000,"m",""],
+    ["Sled Push (empurrar trenó)",50,"m","152 kg masc. open · 102 kg fem. open (com trenó)"],
+    ["Sled Pull (puxar trenó)",50,"m","103 kg masc. open · 78 kg fem. open (com trenó)"],
+    ["Burpee Broad Jump",80,"m",""],
+    ["Remo (RowErg)",1000,"m",""],
+    ["Farmers Carry",200,"m","2×24 kg masc. open · 2×16 kg fem. open"],
+    ["Sandbag Lunges",100,"m","20 kg masc. open · 10 kg fem. open"],
+    ["Wall Balls",100,"reps","6 kg masc. open · 4 kg fem. open"]
+  ];
+  var items=[];
+  stations.forEach(function(st,i){
+    items.push({id:uid(),name:"Corrida "+(i+1),qty:1000,unit:"m",detail:""});
+    items.push({id:uid(),name:st[0],qty:st[1],unit:st[2],detail:st[3]});
+  });
+  return {scope:"team",items:items};
+}
+
+/* ================= todos os tipos de Murph =================
+   Base clássica: corrida 1.600 m · 100 pull-ups · 200 push-ups ·
+   300 squats · corrida 1.600 m. Cada modelo abaixo é um tipo
+   reconhecido; quantidade/carga/observação seguem editáveis. */
+function wi(name,qty,unit,detail){ return {id:uid(),name:name,qty:qty,unit:unit,detail:detail||""}; }
+function murphStd(o){
+  o=o||{};
+  var runQty=o.runQty||1600, f=o.f||1, runName=o.runName||"Corrida";
+  return {scope:o.scope||"athlete",items:[
+    wi(runName+" (início)",runQty,o.runUnit||"m",o.runDetail||""),
+    wi(o.pullName||"Pull-ups",Math.round(100*f),"reps",o.pullDetail||""),
+    wi(o.pushName||"Push-ups",Math.round(200*f),"reps",o.pushDetail||""),
+    wi(o.squatName||"Squats",Math.round(300*f),"reps",o.squatDetail||""),
+    wi(runName+" (final)",runQty,o.runUnit||"m",o.runDetail||"")
+  ]};
+}
+var MURPH_PRESETS=[
+  {key:"murphClassico",tag:"Clássico · sem colete",name:"Murph clássico — direto",
+   desc:"1.600 m de corrida · 100 pull-ups · 200 push-ups · 300 squats · 1.600 m de corrida, cada exercício até o fim antes de passar ao próximo (sem particionar em rounds).",
+   build:function(){ return murphStd({pullDetail:"direto, sem particionar em rounds",
+     pushDetail:"só depois de fechar os 100 pull-ups",squatDetail:"só depois de fechar os 200 push-ups"}); }},
+  {key:"murphColete",tag:"RX oficial · com colete",name:"Murph RX com colete",
+   desc:"O clássico completo com colete de peso o tempo todo, incluindo as corridas: 9 kg masculino (20 lb) · 6,4 kg feminino (14 lb). Pode particionar as repetições.",
+   build:function(){ return murphStd({runDetail:"com colete o tempo todo",
+     pullDetail:"colete 9 kg masc. (20 lb) · 6,4 kg fem. (14 lb)",
+     pushDetail:"com colete",squatDetail:"com colete"}); }},
+  {key:"murphPart20",tag:"Particionado · 20 rounds",name:"Murph particionado — 20 rounds (Cindy)",
+   desc:"1.600 m de corrida, depois 20 rounds de 5 pull-ups · 10 push-ups · 15 squats, e 1.600 m de corrida. O jeito mais comum de quebrar as 600 repetições.",
+   build:function(){ return murphStd({pullDetail:"20 rounds × 5",pushDetail:"20 rounds × 10",squatDetail:"20 rounds × 15"}); }},
+  {key:"murphPart10",tag:"Particionado · 10 rounds",name:"Murph particionado — 10 rounds",
+   desc:"1.600 m de corrida, depois 10 rounds de 10 pull-ups · 20 push-ups · 30 squats, e 1.600 m de corrida. Rounds maiores, menos transições.",
+   build:function(){ return murphStd({pullDetail:"10 rounds × 10",pushDetail:"10 rounds × 20",squatDetail:"10 rounds × 30"}); }},
+  {key:"murphMeio",tag:"Metade do volume",name:"Meio Murph (Half / Mini Murph)",
+   desc:"800 m de corrida · 50 pull-ups · 100 push-ups · 150 squats · 800 m de corrida. Para estreantes e retorno de pausa; pode particionar (ex.: 10 rounds de 5/10/15).",
+   build:function(){ return murphStd({runQty:800,f:0.5,pullDetail:"pode particionar: 10 rounds × 5",
+     pushDetail:"10 rounds × 10",squatDetail:"10 rounds × 15"}); }},
+  {key:"murphQuarto",tag:"Um quarto do volume",name:"Quarto de Murph (Quarter Murph)",
+   desc:"400 m de corrida · 25 pull-ups · 50 push-ups · 75 squats · 400 m de corrida. Porta de entrada para iniciantes e categorias adaptadas.",
+   build:function(){ return murphStd({runQty:400,f:0.25}); }},
+  {key:"murphScaled",tag:"Adaptado · iniciante",name:"Murph Scaled (iniciante)",
+   desc:"800 m de corrida/caminhada · 50 ring rows · 100 push-ups com joelhos · 150 air squats · 800 m de corrida/caminhada. Mesma estrutura, movimentos acessíveis.",
+   build:function(){ return murphStd({runQty:800,f:0.5,runName:"Corrida / caminhada",
+     runDetail:"pode alternar corrida e caminhada",
+     pullName:"Ring Rows",pullDetail:"ou pull-up com elástico",
+     pushName:"Push-ups com joelhos",pushDetail:"ou apoiado em caixa/banco",
+     squatName:"Air Squats",squatDetail:"sentar na caixa se precisar"}); }},
+  {key:"murphStrict",tag:"Sem balanço",name:"Murph Strict",
+   desc:"O clássico completo, mas pull-ups estritos, sem balanço (kipping/butterfly proibidos): 1.600 m · 100 strict pull-ups · 200 push-ups · 300 squats · 1.600 m.",
+   build:function(){ return murphStd({pullName:"Strict Pull-ups",
+     pullDetail:"sem balanço — kipping proibido",
+     pushDetail:"peito no chão, cotovelos estendidos no topo"}); }},
+  {key:"murphDupla",tag:"Equipe · total dividido",name:"Murph em dupla / equipe (Partner)",
+   desc:"Mesmo volume do clássico como total da equipe: todos correm os 1.600 m juntos no início e no fim, e as 100/200/300 repetições são divididas entre os integrantes (dupla, trio ou quarteto).",
+   build:function(){ return murphStd({scope:"team",runDetail:"todos correm juntos",
+     pullDetail:"dividir entre a equipe",pushDetail:"dividir entre a equipe",squatDetail:"dividir entre a equipe"}); }},
+  {key:"murphRemo",tag:"Sem corrida · máquina",name:"Murph no remo",
+   desc:"Remo 2.000 m no lugar de cada corrida, com as 100/200/300 repetições no meio. Para quem não pode correr (joelho, impacto) ou prova indoor.",
+   build:function(){ return murphStd({runName:"Remo (RowErg)",runQty:2000,
+     runDetail:"substitui a corrida de 1.600 m"}); }},
+  {key:"murphBike",tag:"Sem corrida · máquina",name:"Murph na bike / SkiErg",
+   desc:"BikeErg 4.000 m no lugar de cada corrida, com as 100/200/300 repetições no meio. Alternativas editáveis: SkiErg 1.600 m ou Air Bike 120 cal.",
+   build:function(){ return murphStd({runName:"BikeErg",runQty:4000,
+     runDetail:"ou SkiErg 1.600 m · Air Bike 120 cal (editar)"}); }},
+  {key:"murphDouble",tag:"Dobro · avançado",name:"Double Murph (dobro)",
+   desc:"O Murph completo duas vezes seguidas: corrida 1.600 m · 100/200/300 · corrida 3.200 m (fim do 1º + início do 2º) · 100/200/300 · corrida 1.600 m.",
+   build:function(){ return {scope:"athlete",items:[
+     wi("Corrida (início)",1600,"m","1º Murph"),
+     wi("Pull-ups",100,"reps","1º Murph"),
+     wi("Push-ups",200,"reps","1º Murph"),
+     wi("Squats",300,"reps","1º Murph"),
+     wi("Corrida (meio)",3200,"m","fim do 1º Murph + início do 2º"),
+     wi("Pull-ups",100,"reps","2º Murph"),
+     wi("Push-ups",200,"reps","2º Murph"),
+     wi("Squats",300,"reps","2º Murph"),
+     wi("Corrida (final)",1600,"m","2º Murph")
+   ]}; }}
+];
+
+var uid = function(){ return Math.random().toString(36).slice(2,9); };
+
+function mkTeam(name,cat,heat,names,tags){
+  return {id:uid(),name:name,cat:cat,heat:heat,
+    members:names.map(function(n,i){return {id:uid(),name:n,tag:(tags&&tags[i])||null};}),
+    cpIndex:0,passed:[],cpTimes:[],finishedAt:null,progress:{}};
+}
+function exampleState(){
+  var teams=[
+    mkTeam("Equipe A",2,1,["Atleta A1","Atleta A2"],["TAG-01","TAG-02"]),
+    mkTeam("Equipe B",3,1,["Atleta B1","Atleta B2","Atleta B3"],["TAG-03","TAG-04","TAG-05"]),
+    mkTeam("Atleta Individual",1,2,["Atleta Individual"],null),
+    mkTeam("Equipe C",2,2,["Atleta C1","Atleta C2"],null),
+    mkTeam("Equipe D",3,2,["Atleta D1","Atleta D2","Atleta D3"],null)
+  ];
+  return {pairs:2,teams:teams,activeHeat:1,finishedHeats:[],passages:[],testReads:[],wod:murphWod()};
+}
+var S;
+try{
+  var raw = localStorage.getItem(LS_KEY);
+  S = raw ? JSON.parse(raw) : exampleState();
+  if(!S || !Array.isArray(S.teams)) S = exampleState();
+}catch(e){ S = exampleState(); }
+if(!S.wod || !Array.isArray(S.wod.items)) S.wod = murphWod();
+if(S.wod.scope!=="team" && S.wod.scope!=="athlete") S.wod.scope="athlete";
+S.teams.forEach(function(t){ if(!t.progress || typeof t.progress!=="object") t.progress={}; });
+S.wod.items.forEach(function(it){ if(typeof it.detail!=="string") it.detail=""; });
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* estado só da sessão */
+var curTab="teste", readerPoint="start", selectedAthlete=null, editingId=null, countTeamId=null;
+var catalogFilter="todos", catalogQuery="", catalogDraft={};
+var nfcOn=false, audioCtx=null, confirmArm={};
+
+/* ================= util ================= */
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function pad(n){return (n<10?"0":"")+n;}
+function fmt(ms){
+  if(ms==null||ms<0) return "--:--";
+  var t=Math.floor(ms/1000), h=Math.floor(t/3600), m=Math.floor(t%3600/60), s=t%60;
+  return (h?h+":"+pad(m):pad(m))+":"+pad(s);
+}
+function fmtT(ms){ /* com décimos */
+  if(ms==null||ms<0) return "--:--.-";
+  return fmt(ms)+"."+Math.floor(ms%1000/100);
+}
+function clock(ts){ var d=new Date(ts); return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()); }
+function showMsg(id,kind,html){ var el=$(id); el.className="msg show "+kind; el.innerHTML=html; }
+function beep(freq,dur){
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.frequency.value=freq||880; o.type="sine";
+    g.gain.setValueAtTime(.18,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(dur||.15));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+(dur||.15));
+  }catch(e){}
+}
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function feedback(kind){
+  if(kind==="ok"){ beep(880,.14); buzz(60); }
+  else if(kind==="closed"){ beep(880,.12); setTimeout(function(){beep(1320,.2);},130); buzz([60,40,120]); }
+  else { beep(220,.25); buzz([120,60,120]); }
+}
+
+/* ================= lógica da prova ================= */
+function checkpoints(){
+  var cps=[{point:"start",label:"Largada"}];
+  for(var i=1;i<=S.pairs;i++){
+    cps.push({point:"in", label:"Entrada da zona — fecha Corrida "+i});
+    cps.push({point:"out",label:"Saída da zona — fecha Estação "+i});
+  }
+  cps.push({point:"start",label:"Chegada"});
+  return cps;
+}
+function segmentNames(){
+  var names=[];
+  for(var i=1;i<=S.pairs;i++){ names.push("Corrida "+i); names.push("Estação "+i); }
+  names.push("Trecho final até a chegada");
+  return names;
+}
+function heats(){ var h=[]; S.teams.forEach(function(t){ if(h.indexOf(t.heat)<0)h.push(t.heat); }); return h.sort(function(a,b){return a-b;}); }
+function teamsOfHeat(h){ return S.teams.filter(function(t){return t.heat===h;}); }
+function nextHeat(){ var hs=heats(); for(var i=0;i<hs.length;i++) if(S.finishedHeats.indexOf(hs[i])<0) return hs[i]; return null; }
+function findByTag(tag){
+  for(var i=0;i<S.teams.length;i++){ var t=S.teams[i];
+    for(var j=0;j<t.members.length;j++) if(t.members[j].tag===tag) return {team:t,member:t.members[j]};
+  } return null;
+}
+function teamElapsed(t,now){
+  if(!t.cpTimes.length) return null;
+  return (t.finishedAt||now||Date.now()) - t.cpTimes[0];
+}
+function currentSegment(t){
+  var names=segmentNames();
+  if(t.finishedAt) return "Prova concluída";
+  if(t.cpIndex===0) return t.passed.length? "Largando — aguardando integrantes" : "Aguardando largada";
+  return names[t.cpIndex-1]||"—";
+}
+function progressPct(t){
+  var total=checkpoints().length-1;
+  return Math.min(100, Math.round(((t.cpIndex)+(t.passed.length/Math.max(1,t.members.length)))/ (total+1) *100));
+}
+function requiredFor(team,item){
+  var q=Math.max(0,parseInt(item.qty,10)||0);
+  return S.wod.scope==="athlete" ? q*team.members.length : q;
+}
+function progOf(team,item){
+  var pr=team.progress[item.id]||{done:0,doneAt:null};
+  var req=requiredFor(team,item), done=Math.max(0,pr.done||0);
+  return {req:req,done:done,missing:Math.max(0,req-done),complete:req>0&&done>=req,doneAt:pr.doneAt||null};
+}
+function wodSummary(team){
+  var items=S.wod.items, doneCount=0;
+  items.forEach(function(it){ if(progOf(team,it).complete) doneCount++; });
+  return {total:items.length,complete:doneCount,all:items.length>0&&doneCount===items.length};
+}
+function fmtQty(n){ return Number(n||0).toLocaleString("pt-BR"); }
+function doneAtLabel(team,pr){
+  if(!pr.doneAt) return "horário não lançado";
+  if(team.cpTimes.length) return fmtT(pr.doneAt-team.cpTimes[0])+" de prova ("+clock(pr.doneAt)+")";
+  return clock(pr.doneAt);
+}
+function setProgress(team,item,newDone){
+  var req=requiredFor(team,item);
+  var prev=team.progress[item.id]||{done:0,doneAt:null};
+  var done=Math.max(0,Math.min(newDone,req>0?req:newDone));
+  var doneAt=prev.doneAt||null;
+  if(req>0&&done>=req){ if(!doneAt) doneAt=Date.now(); }
+  else doneAt=null;
+  team.progress[item.id]={done:done,doneAt:doneAt};
+  save();
+  return progOf(team,item);
+}
+function resetRace(){
+  S.teams.forEach(function(t){ t.cpIndex=0;t.passed=[];t.cpTimes=[];t.finishedAt=null;t.progress={}; });
+  S.passages=[]; S.finishedHeats=[];
+  var hs=heats(); S.activeHeat = hs.length?hs[0]:null;
+  save();
+}
+
+/* ================= leitura de tag (roteador) ================= */
+function handleTag(tag,source){
+  tag=String(tag||"").trim();
+  if(!tag) tag="(sem código)";
+  if(curTab==="checkin") return doCheckin(tag,source);
+  if(curTab==="leitor")  return doReader(tag,source);
+  /* teste e demais telas: registra como leitura de teste */
+  S.testReads.unshift({tag:tag,ts:Date.now(),source:source,ok:true});
+  S.testReads=S.testReads.slice(0,60); save();
+  feedback("ok"); renderTeste();
+  if(curTab!=="teste") switchTab("teste");
+}
+
+function doCheckin(tag,source){
+  if(!selectedAthlete){
+    showMsg("#checkin-msg","err","Selecione um atleta primeiro, depois encoste a tag.");
+    feedback("err"); return;
+  }
+  var target=null,team=null;
+  S.teams.forEach(function(t){ t.members.forEach(function(m){ if(m.id===selectedAthlete){target=m;team=t;} }); });
+  if(!target){ showMsg("#checkin-msg","err","Atleta não encontrado. Selecione de novo."); return; }
+  var prev=findByTag(tag), moved="";
+  if(prev && prev.member.id!==target.id){
+    moved=" A tag estava com <strong>"+esc(prev.member.name)+"</strong> ("+esc(prev.team.name)+") e foi transferida.";
+    prev.member.tag=null;
+  }
+  target.tag=tag; save(); feedback("ok");
+  showMsg("#checkin-msg","ok","<strong>"+esc(tag)+"</strong> vinculada a <strong>"+esc(target.name)+"</strong> · "+esc(team.name)+" ("+CAT[team.cat]+", Bateria "+team.heat+")."+moved);
+  renderCheckin(); renderEquipes();
+}
+
+function doReader(tag,source){
+  var now=Date.now(), cps=checkpoints();
+  var found=findByTag(tag);
+  function reject(title,detail,who){
+    S.passages.unshift({id:uid(),ts:now,tag:tag,point:readerPoint,status:"ignorada",detail:detail,
+      athlete:who||"—",team:found?found.team.name:"—"});
+    save(); feedback("err");
+    setConfirm("err",who||"Tag não reconhecida",detail,"");
+    renderAudit();
+  }
+  if(!found) return reject("","Tag <b>"+esc(tag)+"</b> sem vínculo. Faça o check-in na tela 4.",null);
+  var team=found.team, member=found.member;
+  if(S.activeHeat==null) return reject("","Nenhuma bateria liberada. Libere no Telão (tela 7).",member.name);
+  if(team.heat!==S.activeHeat) return reject("",
+    esc(team.name)+" é da Bateria "+team.heat+", mas a bateria em prova é a "+S.activeHeat+". Uma bateria por vez.",member.name);
+  if(team.finishedAt) return reject("",""+esc(team.name)+" já concluiu a prova.",member.name);
+  var expected=cps[team.cpIndex];
+  if(expected.point!==readerPoint) return reject("",
+    "Fora de ordem: o próximo ponto de "+esc(team.name)+" é <b>"+esc(POINTS[expected.point].label)+"</b> ("+esc(expected.label)+").",member.name);
+  if(team.passed.indexOf(member.id)>=0) return reject("",
+    "Leitura duplicada ignorada — "+esc(member.name)+" já passou neste ponto. Faltam: "+esc(missingNames(team).join(", "))+".",member.name);
+
+  /* aceita */
+  var snapshot={cpIndex:team.cpIndex,passed:team.passed.slice(),cpTimes:team.cpTimes.slice(),finishedAt:team.finishedAt};
+  team.passed.push(member.id);
+  var count=team.passed.length, total=team.members.length, closed=false, segName="";
+  if(count===total){
+    closed=true;
+    team.cpTimes.push(now);
+    segName = team.cpIndex===0 ? "Largada registrada" :
+      (expected.label==="Chegada" ? "Chegada — prova concluída" : segmentNames()[team.cpIndex-1]+" fechada");
+    if(expected.label==="Chegada") team.finishedAt=now;
+    team.cpIndex++; team.passed=[];
+  }
+  S.passages.unshift({id:uid(),ts:now,tag:tag,point:readerPoint,status:"válida",
+    detail:closed?segName:("passou em "+expected.label),
+    athlete:member.name,team:team.name,teamId:team.id,snapshot:snapshot});
+  save();
+  if(closed){
+    feedback("closed");
+    var wodTxt="";
+    if(team.finishedAt && S.wod.items.length){
+      var ws=wodSummary(team);
+      if(ws.all) wodTxt="<br>Provas: <b>todas completas ("+ws.complete+"/"+ws.total+")</b>";
+      else{
+        var faltas=S.wod.items.filter(function(it){return !progOf(team,it).complete;})
+          .map(function(it){var pr=progOf(team,it);return esc(it.name)+": faltou "+fmtQty(pr.missing)+" "+UNIT_SHORT[it.unit];});
+        wodTxt="<br>Provas incompletas ("+ws.complete+"/"+ws.total+") — "+faltas.join(" · ")+". Confira na Contagem (tela 6).";
+      }
+    }
+    setConfirm("closed",member.name,
+      esc(team.name)+" · "+esc(segName)+(team.finishedAt?" · tempo total <b>"+fmtT(teamElapsed(team))+"</b>":"")+wodTxt,
+      count+" de "+total+(total===1?" — passagem registrada":" — trecho fechado"));
+  }else{
+    feedback("ok");
+    setConfirm("ok",member.name,
+      esc(team.name)+" · "+esc(expected.label)+"<br>Faltam: <b>"+esc(missingNames(team).join(", "))+"</b>",
+      count+" de "+total+(total===1?" atleta passou":" integrantes passaram"));
+  }
+  renderReaderHeat(); renderAudit();
+}
+function missingNames(team){
+  return team.members.filter(function(m){return team.passed.indexOf(m.id)<0;}).map(function(m){return m.name;});
+}
+function setConfirm(kind,who,what,prog){
+  var box=$("#confirm-box"); box.className="confirm "+kind;
+  $("#confirm-who").textContent=who;
+  $("#confirm-what").innerHTML=what;
+  $("#confirm-prog").textContent=prog||"";
+}
+function undoLast(){
+  var idx=-1;
+  for(var i=0;i<S.passages.length;i++) if(S.passages[i].status==="válida"){idx=i;break;}
+  if(idx<0){ showMsg("#result-msg","info","Não há leitura válida para desfazer."); return; }
+  var p=S.passages[idx];
+  var team=S.teams.filter(function(t){return t.id===p.teamId;})[0];
+  if(team && p.snapshot){
+    team.cpIndex=p.snapshot.cpIndex; team.passed=p.snapshot.passed.slice();
+    team.cpTimes=p.snapshot.cpTimes.slice(); team.finishedAt=p.snapshot.finishedAt;
+  }
+  S.passages.splice(idx,1); save(); feedback("ok");
+  setConfirm("","Leitura desfeita",esc(p.athlete)+" · "+esc(p.team)+" · "+esc(p.detail),"");
+  showMsg("#result-msg","ok","Desfeita a leitura de <strong>"+esc(p.athlete)+"</strong> ("+esc(p.team)+", "+clock(p.ts)+").");
+  renderAll();
+}
+
+/* ================= NFC ================= */
+var nfcSupported = ("NDEFReader" in window);
+/* Referência global obrigatória: se o NDEFReader ficar só numa variável local,
+   o Chrome pode descartá-lo depois do scan() e a leitura morre em silêncio —
+   aí quem lê a tag é o sistema ("Marca vazia"), não esta página. */
+var nfcReader=null, nfcActivating=false, nfcPerm="desconhecida", nfcLastError="";
+function nfcInFrame(){ try{ return window.self!==window.top; }catch(e){ return true; } }
+/* O link compartilhado (muse.ai/s/...) abre esta página dentro de um iframe.
+   O Chrome só permite Web NFC em página de topo ("top-level browsing
+   context"): dentro da moldura o scan() falha antes de pedir permissão,
+   mesmo com o NFC do aparelho ligado. Não é defeito do celular nem
+   permissão negada — por isso detectamos e explicamos em vez de culpar
+   o aparelho. */
+function nfcFramedHelp(){
+  return "<strong>O NFC não ativa dentro desta moldura — não é o seu celular.</strong> "+
+    "O link compartilhado abre o protótipo dentro de uma página do muse.ai (a faixa com “Cadastre-se” no topo), "+
+    "e o Chrome só libera leitura NFC em página aberta direto, sem moldura. Por isso ele falha <strong>antes de pedir permissão</strong>, "+
+    "mesmo com o NFC ligado — mexer nas permissões aqui dentro não resolve."+
+    "<br><strong>Sem NFC, funciona igual:</strong> use os botões <strong>TAG-01…TAG-05</strong> no Check-in e no Leitor, tocando no botão do atleta na passagem."+
+    "<br>Para ler a tag de verdade, a página precisa abrir direto no Chrome do Android, sem moldura (endereço próprio hospedado) — veja o aviso na tela 1, Teste NFC.";
+}
+function downloadStandalone(){
+  try{
+    var clone=document.documentElement.cloneNode(true);
+    Array.prototype.forEach.call(clone.querySelectorAll(".msg"),function(m){ m.className="msg"; m.innerHTML=""; });
+    var ov=clone.querySelector("#demo-overlay"); if(ov) ov.className="demo-overlay";
+    var fa=clone.querySelector("#nfc-frame-alert"); if(fa) fa.style.display="none";
+    var html="<!doctype html>\n"+clone.outerHTML;
+    var url=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+    var a=document.createElement("a");
+    a.href=url; a.download="cronometragem-academia.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+    showMsg("#nfc-msg","info","<strong>Cópia baixada.</strong> Abra o arquivo <strong>cronometragem-academia.html</strong> no Chrome do Android e toque em “Ativar leitura NFC” — se lá aparecer o pedido de permissão, o NFC funciona. Os cadastros feitos aqui não vão junto no arquivo.");
+  }catch(e){
+    showMsg("#nfc-msg","err","Não consegui gerar o arquivo neste navegador. Use os botões TAG-01…TAG-05 para operar sem NFC.");
+  }
+}
+function nfcMsg(kind,html){
+  if(curTab==="checkin") showMsg("#checkin-msg",kind,html);
+  else if(curTab==="leitor") setConfirm(kind==="err"?"err":(kind==="ok"?"ok":""),
+    kind==="err"?"NFC não ativou":(kind==="ok"?"Leitura NFC ativa":"Ativando NFC…"),html,"");
+  else showMsg("#nfc-msg",kind,html);
+}
+function nfcDiagUI(){
+  var el=$("#nfc-diag"); if(!el) return;
+  var permTxt={"granted":"concedida (por isso não aparece pedido)",
+    "prompt":"ainda não pedida","denied":"NEGADA (o Chrome não pergunta de novo até liberar nas permissões do site)",
+    "desconhecida":"não informada pelo navegador"}[nfcPerm]||nfcPerm;
+  el.textContent="Diagnóstico NFC — Web NFC neste navegador: "+(nfcSupported?"sim":"NÃO")+
+    " · página segura (HTTPS): "+(window.isSecureContext?"sim":"NÃO")+
+    " · dentro de moldura de outro site/app: "+(nfcInFrame()?"SIM (o Chrome bloqueia o NFC assim, sem pedir permissão)":"não")+
+    " · permissão NFC: "+permTxt+
+    (nfcLastError?" · último erro: "+nfcLastError:"");
+}
+function nfcCheckPermission(){
+  if(!navigator.permissions||!navigator.permissions.query){ nfcDiagUI(); return; }
+  try{
+    navigator.permissions.query({name:"nfc"}).then(function(st){
+      nfcPerm=st.state; nfcDiagUI(); nfcStatusUI();
+      st.onchange=function(){ nfcPerm=st.state; nfcDiagUI(); nfcStatusUI(); };
+    }).catch(function(){ nfcPerm="desconhecida"; nfcDiagUI(); });
+  }catch(e){ nfcPerm="desconhecida"; nfcDiagUI(); }
+}
+function nfcStatusUI(){
+  var txt=$("#nfc-status-txt"), dot=$("#nfc-dot"), pill=$("#nfc-status");
+  if(nfcOn){ txt.textContent="Leitura NFC ativa — encoste a tag"; dot.className="dot on"; pill.className="pill ok"; }
+  else if(nfcActivating){ txt.textContent="Ativando… se aparecer pedido de permissão, toque em Permitir"; dot.className="dot"; pill.className="pill warnp"; }
+  else if(nfcInFrame()){ txt.textContent="NFC bloqueado nesta moldura (link compartilhado) — não é o celular; veja o aviso abaixo"; dot.className="dot"; pill.className="pill warnp"; }
+  else if(!nfcSupported){ txt.textContent="Sem Web NFC aqui (iPhone/desktop) — use a simulação"; dot.className="dot"; pill.className="pill warnp"; }
+  else if(nfcPerm==="denied"){ txt.textContent="Permissão NFC negada neste site — libere nas permissões do Chrome"; dot.className="dot"; pill.className="pill bad"; }
+  else { txt.textContent="Toque em Ativar leitura NFC para começar"; dot.className="dot"; pill.className="pill lime"; }
+  ["#btn-nfc","#btn-nfc-2","#btn-nfc-3"].forEach(function(id){
+    var b=$(id); if(!b) return;
+    b.textContent = nfcOn ? "Leitura NFC ativa ✓" : (nfcActivating ? "Ativando leitura NFC…" :
+      (nfcInFrame() ? "Por que o NFC não ativa aqui?" : "Ativar leitura NFC"));
+    b.disabled = nfcActivating;
+  });
+  var fa=$("#nfc-frame-alert");
+  if(fa) fa.style.display = (!nfcOn && nfcInFrame()) ? "block" : "none";
+  nfcDiagUI();
+}
+function nfcErrorHelp(err){
+  var name=(err&&err.name)||"Erro", msg=(err&&err.message)||String(err||"");
+  nfcLastError=name+(msg?": "+msg:"");
+  var help="";
+  if(msg.indexOf("top-level")>-1 || nfcInFrame()){
+    help=nfcFramedHelp();
+  }else if(name==="NotAllowedError"){
+    help="<strong>Permissão negada ou bloqueada.</strong> Quando a permissão já foi negada uma vez, o Chrome <strong>não mostra o pedido de novo</strong> — por isso não aparece nada para permitir. Para liberar: no Chrome, toque no <strong>ícone à esquerda do endereço</strong> (cadeado/ajustes) → <strong>Permissões</strong> → <strong>NFC</strong> → <strong>Permitir</strong>. Depois recarregue a página e toque em ativar de novo."+
+      (nfcInFrame()?"<br><strong>Atenção:</strong> esta página está aberta dentro de outro app/quadro, e nesse modo o Chrome bloqueia o NFC. Copie o link publicado e cole direto na barra de endereço do Chrome.":"");
+  }else if(name==="NotSupportedError"){
+    help="<strong>Este aparelho/navegador não suporta Web NFC</strong> ou o NFC está desligado nas configurações do Android. Confira o NFC ligado e abra no Chrome do Android.";
+  }else if(name==="InvalidStateError"){
+    help="A leitura já estava em andamento ou foi interrompida. Recarregue a página e toque em ativar de novo, sem sair da página.";
+  }else if(name==="AbortError"){
+    help="A ativação foi cancelada (pedido de permissão fechado ou página saiu da frente). Toque em ativar de novo e aceite a permissão, se aparecer.";
+  }else{
+    help="Confira: NFC ligado nas configurações do Android, página aberta direto no Chrome (não dentro de outro app) e permissão NFC liberada para este site (ícone à esquerda do endereço → Permissões → NFC → Permitir).";
+  }
+  return "<strong>Não consegui ativar a leitura NFC.</strong><br>"+help+
+    "<br><span class='small'>Erro do navegador: "+esc(nfcLastError)+"</span>";
+}
+function activateNFC(){
+  if(nfcOn){ nfcMsg("info","A leitura já está ativa. Encoste a tag na traseira do celular, sem sair desta página."); return; }
+  if(nfcActivating){ nfcMsg("info","Ativação em andamento — se aparecer pedido de permissão, toque em <strong>Permitir</strong>."); return; }
+  if(nfcInFrame()){
+    /* dentro da moldura o scan() sempre falha ("top-level browsing
+       context") antes de pedir permissão — explica direto, sem culpar
+       o aparelho nem mandar mexer em permissão */
+    nfcLastError="página dentro de moldura (iframe) — o Chrome exige página de topo para Web NFC";
+    nfcStatusUI();
+    nfcMsg("err",nfcFramedHelp());
+    feedback("err"); return;
+  }
+  if(!nfcSupported){
+    nfcLastError="NDEFReader ausente neste navegador";
+    nfcStatusUI();
+    nfcMsg("err","<strong>Este navegador não suporta leitura NFC</strong> (Web NFC ausente — veja o diagnóstico abaixo do botão). No iPhone e no computador isso é esperado. Para testar com as tags de verdade, abra esta página <strong>direto no Chrome do Android</strong>, com o NFC ligado. Aqui, use os botões TAG-01…TAG-05 para simular.");
+    feedback("err"); return;
+  }
+  nfcActivating=true; nfcLastError=""; nfcStatusUI();
+  nfcMsg("info","<strong>Ativando a leitura…</strong> Se o Chrome pedir permissão, toque em <strong>Permitir</strong>. Se não aparecer pedido, aguarde o botão virar “Leitura NFC ativa ✓” antes de encostar a tag.");
+  var settled=false;
+  var slowTimer=setTimeout(function(){
+    if(!settled) nfcMsg("info","Ainda aguardando o Chrome liberar a leitura… Confira se há um pedido de permissão na tela e se o NFC está ligado. Não encoste a tag ainda — sem a leitura ativa, quem lê é o sistema (“Marca vazia”).");
+  },8000);
+  try{
+    nfcReader=new NDEFReader();
+    /* eventos ANTES do scan(), para nenhuma leitura se perder */
+    nfcReader.onreading=function(ev){
+      var serial=ev.serialNumber||"";
+      if(!serial && ev.message && ev.message.records && ev.message.records.length){
+        try{ serial=new TextDecoder().decode(ev.message.records[0].data); }catch(e){}
+      }
+      handleTag(serial||"(tag sem código)","NFC");
+    };
+    nfcReader.onreadingerror=function(){
+      /* tag encostada, mas vazia/sem registro: o Chrome detecta e não entrega código */
+      S.testReads.unshift({tag:"(tag vazia detectada)",ts:Date.now(),source:"NFC",ok:false});
+      S.testReads=S.testReads.slice(0,60); save(); feedback("err");
+      if(curTab==="teste") renderTeste();
+      nfcMsg("err","<strong>Tag detectada, mas vazia</strong> — ela não tem nenhum registro gravado, então o Chrome não entrega o código dela. Grave o registro de teste uma única vez no botão <strong>“Gravar registro de teste numa tag”</strong> abaixo e encoste de novo. Se já gravou, encoste mais devagar, bem no centro da traseira do aparelho.");
+    };
+    nfcReader.scan().then(function(){
+      settled=true; clearTimeout(slowTimer);
+      nfcOn=true; nfcActivating=false; nfcCheckPermission(); nfcStatusUI();
+      nfcMsg("ok","<strong>Leitura NFC ativa ✓</strong> Agora encoste a tag na traseira do celular, perto da câmera, sem sair desta página. Se abrir a tela do sistema “Marca vazia”, a leitura caiu — volte e ative de novo.");
+      feedback("ok");
+    }).catch(function(err){
+      settled=true; clearTimeout(slowTimer);
+      nfcOn=false; nfcActivating=false; nfcReader=null;
+      nfcCheckPermission(); nfcStatusUI();
+      nfcMsg("err",nfcErrorHelp(err));
+      nfcStatusUI();
+      feedback("err");
+    });
+  }catch(err){
+    settled=true; clearTimeout(slowTimer);
+    nfcOn=false; nfcActivating=false; nfcReader=null;
+    nfcMsg("err",nfcErrorHelp(err));
+    nfcStatusUI(); feedback("err");
+  }
+}
+function writeTestTag(){
+  if(nfcInFrame()){
+    nfcLastError="página dentro de moldura (iframe) — o Chrome exige página de topo para Web NFC";
+    nfcStatusUI();
+    showMsg("#write-msg","err",nfcFramedHelp());
+    feedback("err"); return;
+  }
+  if(!nfcSupported){
+    showMsg("#write-msg","err","Gravação só no Chrome do Android com NFC. Neste aparelho, use a simulação."); return;
+  }
+  try{
+    /* reaproveita o leitor global se a leitura já está ativa */
+    if(!nfcReader) nfcReader=new NDEFReader();
+    showMsg("#write-msg","info","Encoste <strong>uma</strong> tag agora e mantenha parada por 2 segundos para gravar o registro de teste…");
+    nfcReader.write({records:[{recordType:"text",data:"CRONO-TESTE"}]}).then(function(){
+      showMsg("#write-msg","ok","<strong>Registro gravado ✓</strong> Agora ative a leitura (se ainda não estiver ativa) e encoste a tag de novo para conferir o código.");
+      feedback("closed");
+    }).catch(function(err){
+      showMsg("#write-msg","err","Não gravou.<br>"+nfcErrorHelp(err)+"<br>Tente de novo encostando a tag e mantendo parada por 2 segundos.");
+      nfcStatusUI(); feedback("err");
+    });
+  }catch(err){
+    showMsg("#write-msg","err","Não gravou.<br>"+nfcErrorHelp(err));
+    nfcStatusUI(); feedback("err");
+  }
+}
+nfcCheckPermission();
+
+
+/* ================= mini vídeo de execução (animação própria) =================
+   Demonstrações desenhadas e animadas na própria página, agrupadas por
+   padrão de movimento. Loop curto (~2,6 s), sem vídeo de terceiros. */
+function P(h,s,p,e,w,k,f){ return {h:h,s:s,p:p,e:e,w:w,k:k,f:f}; }
+var DEMOS = {
+  run:{label:"Corrida",prop:"none",cues:["Postura alta, olhar à frente e braços ritmados.","Passada curta e rápida, aterrissando sob o corpo.","Relaxe ombros e mãos; respire em ritmo constante."],
+    poses:[P([150,42],[150,62],[148,102],[128,82],[142,104],[178,128],[196,158]),
+           P([154,40],[154,60],[152,100],[176,80],[160,102],[126,132],[104,160])]},
+  ski:{label:"SkiErg",prop:"ski",cues:["Comece alto, braços estendidos acima da cabeça.","Puxe com dorsais e abdômen, dobrando o quadril.","Finalize com as mãos ao lado das coxas e volte controlado."],
+    poses:[P([150,40],[150,60],[150,102],[142,38],[138,14],[158,138],[156,176]),
+           P([138,66],[142,84],[154,112],[168,108],[182,128],[166,142],[158,176])]},
+  sledpush:{label:"Empurrar trenó",prop:"sled",cues:["Corpo inclinado, braços firmes nas alças.","Passos curtos e fortes, empurrando o chão para trás.","Não deixe o trenó parar: ritmo constante até a linha."],
+    poses:[P([128,58],[134,76],[152,108],[176,92],[204,86],[140,140],[118,172]),
+           P([130,56],[136,74],[154,106],[178,90],[206,84],[172,132],[150,168])]},
+  sledpull:{label:"Puxar trenó",prop:"sledrope",cues:["Pés firmes dentro da caixa, quadril para trás.","Puxe a corda mão sobre mão, usando costas e pernas.","Mantenha a corda tensionada, sem deixar o trenó voltar."],
+    poses:[P([128,46],[130,66],[140,104],[162,84],[196,78],[132,140],[124,176]),
+           P([122,48],[124,68],[136,104],[140,88],[152,104],[130,140],[122,176])]},
+  burpee:{label:"Burpee / salto",prop:"none",cues:["Peito no chão a cada repetição, corpo inteiro.","Levante e salte com os dois pés juntos.","Aterrisse macio, já preparando a próxima repetição."],
+    poses:[P([104,150],[122,146],[168,142],[116,162],[104,176],[196,156],[226,172]),
+           P([168,36],[168,56],[166,96],[150,74],[140,52],[184,124],[178,158])]},
+  row:{label:"Remo",prop:"rower",cues:["Ordem da puxada: pernas, quadril, braços.","Finalize com o cabo no peito, tronco levemente atrás.","Volte na ordem inversa: braços, quadril, pernas."],
+    poses:[P([138,84],[140,102],[150,138],[162,120],[192,112],[168,118],[188,152]),
+           P([126,78],[130,96],[148,138],[146,112],[146,96],[172,140],[190,152])]},
+  carry:{label:"Carregar peso",prop:"weights",cues:["Pegada firme, ombros para baixo e peito aberto.","Passos curtos e controlados, sem balançar o peso.","Se soltar no meio, retome do mesmo ponto."],
+    poses:[P([152,42],[152,62],[152,102],[154,84],[154,108],[172,132],[186,170]),
+           P([152,42],[152,62],[152,102],[154,84],[154,108],[134,134],[120,170])]},
+  lunge:{label:"Avanço / lunge",prop:"sandbag",cues:["Passo largo, joelho de trás toca o chão.","Tronco alto e joelho da frente alinhado ao pé.","Suba empurrando o chão e alterne as pernas."],
+    poses:[P([148,52],[148,72],[150,108],[140,92],[138,114],[186,122],[200,164]),
+           P([152,44],[152,64],[152,102],[142,86],[140,108],[136,138],[128,174])]},
+  wallball:{label:"Wall ball",prop:"wallball",cues:["Agache com a bola no peito, quadril abaixo do joelho.","Suba explosivo e lance a bola no alvo.","Receba a bola já descendo para o próximo agachamento."],
+    poses:[P([146,84],[146,102],[138,132],[162,118],[176,104],[172,148],[160,176]),
+           P([152,42],[152,62],[152,102],[170,44],[186,24],[160,138],[156,176])]},
+  bike:{label:"Bike",prop:"bike",cues:["Banco na altura do quadril, pé firme no pedal.","Empurre e puxe com braços e pernas ao mesmo tempo.","Mantenha cadência alta e constante nas calorias."],
+    poses:[P([142,58],[144,78],[150,112],[168,96],[190,92],[176,128],[186,158]),
+           P([142,58],[144,78],[150,112],[168,96],[190,92],[158,140],[150,166])]},
+  ropejump:{label:"Corda",prop:"jumprope",cues:["Saltos baixos, girando a corda com os punhos.","Mãos ao lado do corpo, cotovelos perto das costelas.","Na corda dupla, salte um pouco mais alto e gire rápido."],
+    poses:[P([154,48],[154,68],[154,106],[136,88],[126,106],[162,140],[158,172]),
+           P([154,36],[154,56],[154,94],[136,76],[126,94],[164,126],[160,156])]},
+  pullup:{label:"Barra / argolas",prop:"bar",cues:["Comece pendurado, braços estendidos.","Puxe até o queixo passar da barra (ou peito tocar, no chest-to-bar).","Desça controlado até estender os braços de novo."],
+    poses:[P([154,66],[154,84],[154,122],[150,52],[152,30],[162,152],[160,182]),
+           P([154,34],[154,52],[154,92],[134,44],[152,28],[176,118],[190,142])]},
+  toes:{label:"Pés na barra",prop:"bar",cues:["Pendurado, balance com controle a partir dos ombros.","Eleve as pernas até os pés tocarem a barra.","Desça sem perder o ritmo do balanço."],
+    poses:[P([154,66],[154,84],[154,122],[150,52],[152,30],[162,152],[160,182]),
+           P([150,62],[150,80],[152,116],[148,50],[152,28],[186,86],[206,52])]},
+  pushup:{label:"Flexão / prancha",prop:"none",cues:["Corpo reto da cabeça aos calcanhares.","Desça até o peito quase tocar o chão.","Empurre até estender os braços por completo."],
+    poses:[P([104,128],[122,130],[168,134],[124,152],[118,172],[196,146],[228,160]),
+           P([100,104],[120,106],[168,122],[126,128],[118,172],[196,140],[228,156])]},
+  hspu:{label:"Invertido / parede",prop:"wall",cues:["Mãos firmes no chão, corpo alinhado na parede.","Desça controlado até a cabeça tocar o apoio.","Empurre o chão até estender os braços."],
+    poses:[P([158,150],[158,130],[156,88],[140,146],[132,172],[146,52],[140,16]),
+           P([158,138],[158,118],[156,78],[150,140],[146,172],[150,44],[148,10])]},
+  climb:{label:"Subida na corda",prop:"rope",cues:["Trave a corda com os pés antes de subir.","Suba com pernas e braços juntos, sem escorregar.","Desça controlado, sem se soltar da corda."],
+    poses:[P([146,74],[148,92],[150,128],[162,70],[176,44],[176,142],[188,166]),
+           P([146,52],[148,70],[150,106],[162,48],[176,24],[168,124],[176,152])]},
+  box:{label:"Caixa",prop:"box",cues:["Salte com os dois pés e aterrisse macio na caixa.","Estenda quadril e joelhos no topo da caixa.","Desça controlado (passo ou salto, conforme o padrão)."],
+    poses:[P([128,74],[132,92],[140,124],[118,108],[106,128],[162,140],[158,174]),
+           P([214,52],[214,72],[214,110],[198,92],[188,112],[222,134],[220,122])]},
+  squat:{label:"Agachamento",prop:"none",cues:["Pés na largura dos ombros, peito aberto.","Desça com o quadril abaixo da linha do joelho.","Suba empurrando o chão até estender quadril e joelhos."],
+    poses:[P([152,42],[152,62],[152,102],[140,84],[132,106],[160,138],[156,176]),
+           P([146,78],[146,96],[136,128],[166,104],[188,98],[172,146],[160,176])]},
+  core:{label:"Abdômen / core",prop:"none",cues:["Deite e toque as mãos atrás da cabeça.","Suba o tronco até tocar os pés (ou o padrão combinado).","Desça controlado, sem relaxar no chão."],
+    poses:[P([104,156],[122,158],[156,160],[112,146],[100,132],[182,138],[204,168]),
+           P([138,104],[146,122],[158,156],[168,116],[188,132],[184,138],[206,168])]},
+  dip:{label:"Paralelas / argolas",prop:"dipbars",cues:["Comece apoiado, braços estendidos.","Desça até o ombro passar da linha do cotovelo.","Empurre até travar os braços no topo."],
+    poses:[P([154,52],[154,72],[154,110],[150,94],[148,116],[166,140],[164,172]),
+           P([154,72],[154,92],[154,128],[132,104],[148,116],[176,148],[188,172])]},
+  lift:{label:"Levantamento com barra",prop:"barbell",cues:["Barra perto do corpo, costas firmes e peito aberto.","Empurre o chão com as pernas e estenda o quadril.","Finalize em pé, quadril e joelhos estendidos."],
+    poses:[P([128,72],[134,90],[158,112],[152,120],[150,146],[168,140],[164,176]),
+           P([152,42],[152,62],[152,102],[154,84],[154,108],[160,138],[156,176])]},
+  overhead:{label:"Barra acima da cabeça",prop:"barbell",cues:["Barra acima da cabeça, braços travados e tronco firme.","Desça controlado mantendo a barra alinhada.","Suba até estender quadril, joelhos e braços."],
+    poses:[P([146,84],[146,102],[136,132],[160,66],[178,40],[172,148],[160,176]),
+           P([152,48],[152,68],[152,106],[162,44],[176,18],[160,140],[156,176])]},
+  swing:{label:"Kettlebell swing",prop:"kettlebell",cues:["Dobre o quadril para trás, como uma dobradiça.","Estenda o quadril com força e deixe o sino subir.","Não agache: o movimento vem do quadril."],
+    poses:[P([130,70],[136,88],[160,110],[150,118],[146,142],[170,140],[166,176]),
+           P([152,42],[152,62],[152,102],[172,78],[196,72],[160,138],[156,176])]},
+  bench:{label:"Supino",prop:"bench",cues:["Deite firme no banco, pés no chão.","Desça a barra até tocar o peito.","Empurre até estender os braços."],
+    poses:[P([96,118],[116,120],[158,124],[124,104],[128,84],[186,140],[196,172]),
+           P([96,118],[116,120],[158,124],[122,96],[124,66],[186,140],[196,172])]},
+  sandbag:{label:"Saco / objeto pesado",prop:"sandbaglift",cues:["Abrace o saco bem perto do corpo.","Levante com pernas e quadril, costas firmes.","Finalize com o saco no ombro ou acima, conforme o padrão."],
+    poses:[P([128,76],[134,94],[158,114],[150,122],[148,146],[170,142],[166,176]),
+           P([150,46],[150,66],[152,104],[136,72],[128,52],[160,138],[156,176])]},
+  generic:{label:"Movimento",prop:"none",cues:["Execute com amplitude completa, conforme o padrão combinado.","Mantenha ritmo constante e técnica segura.","Conte só as repetições válidas, como o juiz do dia."],
+    poses:[P([152,42],[152,62],[152,102],[140,84],[132,106],[160,138],[156,176]),
+           P([146,78],[146,96],[136,128],[166,104],[188,98],[172,146],[160,176])]}
+};
+function demoFor(name){
+  var n=String(name||"").toLowerCase();
+  function has(){ for(var i=0;i<arguments.length;i++) if(n.indexOf(arguments[i])>=0) return true; return false; }
+  if(has("sled push","empurrar trenó")) return DEMOS.sledpush;
+  if(has("sled pull","puxar trenó","sled drag","arrastar")) return DEMOS.sledpull;
+  if(has("skierg")) return DEMOS.ski;
+  if(has("burpee")) return DEMOS.burpee;
+  if(has("wall ball")) return DEMOS.wallball;
+  if(has("farmers","carry","yoke")) return DEMOS.carry;
+  if(has("lunge","avanço")) return DEMOS.lunge;
+  if(has("corrida","shuttle","esteira","natação")) return DEMOS.run;
+  if(has("remo","row")) return DEMOS.row;
+  if(has("bike","escada","stair")) return DEMOS.bike;
+  if(has("double under","single under","corda naval")) return DEMOS.ropejump;
+  if(has("toes-to-bar","knees-to")) return DEMOS.toes;
+  if(has("rope climb","subida na corda","legless")) return DEMOS.climb;
+  if(has("pull-up","muscle-up","ring row")) return DEMOS.pullup;
+  if(has("handstand","wall walk","hspu")) return DEMOS.hspu;
+  if(has("push-up","flex")) return DEMOS.pushup;
+  if(has("box")) return DEMOS.box;
+  if(has("sit-up","abdomin","back extension","prancha","plank")) return DEMOS.core;
+  if(has("dip")) return DEMOS.dip;
+  if(has("swing")) return DEMOS.swing;
+  if(has("bench","supino")) return DEMOS.bench;
+  if(has("sandbag","tire","pneu")) return DEMOS.sandbag;
+  if(has("thruster","snatch","jerk","press","overhead")) return DEMOS.overhead;
+  if(has("deadlift","clean","levantamento","carga máxima","devil")) return DEMOS.lift;
+  if(has("squat","agachamento","pistol")) return DEMOS.squat;
+  return DEMOS.generic;
+}
+var demoRaf=null, demoStart=0, demoCurrent=null;
+function lerp(a,b,t){ return a+(b-a)*t; }
+function lerpPt(a,b,t){ return [lerp(a[0],b[0],t),lerp(a[1],b[1],t)]; }
+function demoFrame(t){
+  var d=demoCurrent; if(!d) return;
+  var A=d.poses[0], B=d.poses[1];
+  var pose={}; ["h","s","p","e","w","k","f"].forEach(function(j){ pose[j]=lerpPt(A[j],B[j],t); });
+  function line(a,b,color,width,opacity){
+    return "<line x1='"+a[0].toFixed(1)+"' y1='"+a[1].toFixed(1)+"' x2='"+b[0].toFixed(1)+"' y2='"+b[1].toFixed(1)+
+      "' stroke='"+color+"' stroke-width='"+width+"' stroke-linecap='round' opacity='"+(opacity||1)+"'/>";
+  }
+  function off(pt,dx,dy){ return [pt[0]+dx,pt[1]+dy]; }
+  var prop="";
+  var w=pose.w;
+  if(d.prop==="bar"||d.prop==="rope"){
+    prop = d.prop==="bar"
+      ? "<line x1='80' y1='28' x2='240' y2='28' stroke='#a7adb3' stroke-width='6' stroke-linecap='round'/>"
+      : "<line x1='176' y1='0' x2='176' y2='190' stroke='#ffb02e' stroke-width='5' stroke-linecap='round'/>";
+  }else if(d.prop==="box"){
+    prop="<rect x='192' y='122' width='76' height='56' rx='6' fill='#1c1f22' stroke='#39d5e8' stroke-width='3'/>";
+  }else if(d.prop==="wall"||d.prop==="wallball"){
+    prop="<rect x='282' y='10' width='14' height='168' fill='#1c1f22' stroke='#2b2f33'/>";
+    if(d.prop==="wallball"){
+      var bx=lerp(w[0]+14,268,Math.max(0,(t-0.55)/0.45)), by=lerp(w[1]-8,34,Math.max(0,(t-0.55)/0.45));
+      if(t<=0.55){ bx=w[0]+14; by=w[1]-8; }
+      prop+="<circle cx='276' cy='34' r='13' fill='none' stroke='#ffb02e' stroke-width='3'/>"+
+        "<circle cx='"+bx.toFixed(1)+"' cy='"+by.toFixed(1)+"' r='14' fill='#c6f135'/>";
+    }
+  }else if(d.prop==="sled"||d.prop==="sledrope"){
+    prop="<rect x='228' y='138' width='58' height='40' rx='6' fill='#1c1f22' stroke='#ffb02e' stroke-width='3'/>"+
+      "<circle cx='240' cy='128' r='12' fill='#2b2f33'/><circle cx='262' cy='124' r='14' fill='#2b2f33'/>"+
+      line(w,[228,140],"#a7adb3",4);
+  }else if(d.prop==="ski"){
+    prop="<rect x='96' y='6' width='34' height='54' rx='6' fill='#1c1f22' stroke='#39d5e8' stroke-width='3'/>"+
+      line([113,58],w,"#a7adb3",3)+line([113,58],off(w,-12,4),"#a7adb3",3);
+  }else if(d.prop==="rower"){
+    prop="<rect x='196' y='132' width='66' height='44' rx='8' fill='#1c1f22' stroke='#39d5e8' stroke-width='3'/>"+
+      "<line x1='70' y1='164' x2='262' y2='164' stroke='#2b2f33' stroke-width='6' stroke-linecap='round'/>"+line(w,[210,140],"#a7adb3",3);
+  }else if(d.prop==="bike"){
+    prop="<circle cx='112' cy='158' r='24' fill='none' stroke='#39d5e8' stroke-width='4'/>"+
+      "<circle cx='216' cy='158' r='24' fill='none' stroke='#39d5e8' stroke-width='4'/>"+
+      line([150,112],[190,94],"#a7adb3",4)+line([150,112],[164,158],"#a7adb3",4);
+  }else if(d.prop==="jumprope"){
+    var ry=lerp(150,26,t);
+    prop="<path d='M126 "+pose.w[1].toFixed(1)+" Q160 "+ry.toFixed(1)+" 196 "+pose.w[1].toFixed(1)+
+      "' fill='none' stroke='#ffb02e' stroke-width='4' stroke-linecap='round'/>";
+  }else if(d.prop==="weights"){
+    prop="<circle cx='"+w[0].toFixed(1)+"' cy='"+(w[1]+16).toFixed(1)+"' r='13' fill='#ffb02e'/>"+
+      "<circle cx='"+(w[0]-16).toFixed(1)+"' cy='"+(w[1]+16).toFixed(1)+"' r='13' fill='#c98a1b'/>";
+  }else if(d.prop==="sandbag"){
+    prop="<ellipse cx='"+(pose.s[0]-4).toFixed(1)+"' cy='"+(pose.s[1]-12).toFixed(1)+"' rx='30' ry='15' fill='#ffb02e'/>";
+  }else if(d.prop==="dipbars"){
+    prop="<line x1='96' y1='116' x2='224' y2='116' stroke='#a7adb3' stroke-width='6' stroke-linecap='round'/>";
+  }else if(d.prop==="barbell"){
+    prop="<circle cx='"+w[0].toFixed(1)+"' cy='"+w[1].toFixed(1)+"' r='17' fill='none' stroke='#ffb02e' stroke-width='6'/>"+
+      "<circle cx='"+w[0].toFixed(1)+"' cy='"+w[1].toFixed(1)+"' r='4' fill='#a7adb3'/>";
+  }else if(d.prop==="kettlebell"){
+    prop="<circle cx='"+w[0].toFixed(1)+"' cy='"+(w[1]+14).toFixed(1)+"' r='14' fill='#ffb02e'/>"+line(w,[w[0],w[1]+2],"#a7adb3",4);
+  }else if(d.prop==="bench"){
+    prop="<rect x='76' y='126' width='130' height='12' rx='4' fill='#1c1f22' stroke='#39d5e8' stroke-width='3'/>"+
+      "<circle cx='"+w[0].toFixed(1)+"' cy='"+w[1].toFixed(1)+"' r='16' fill='none' stroke='#ffb02e' stroke-width='6'/>";
+  }else if(d.prop==="sandbaglift"){
+    var sx=lerp(148,128,t), sy=lerp(158,48,t);
+    prop="<ellipse cx='"+sx.toFixed(1)+"' cy='"+sy.toFixed(1)+"' rx='30' ry='17' fill='#ffb02e'/>";
+  }
+  var far="#39d5e8", main="#c6f135";
+  var svg="<svg viewBox='0 0 320 200' role='img' aria-label='"+esc(d.label)+"'>"+
+    "<line x1='16' y1='178' x2='304' y2='178' stroke='#2b2f33' stroke-width='4' stroke-linecap='round'/>"+prop+
+    line(off(pose.s,-7,2),off(pose.e,-7,2),far,6,.45)+line(off(pose.e,-7,2),off(pose.w,-7,2),far,6,.45)+
+    line(off(pose.p,-7,2),off(pose.k,-7,2),far,7,.45)+line(off(pose.k,-7,2),off(pose.f,-7,2),far,7,.45)+
+    line(pose.s,pose.p,main,8)+line(pose.s,pose.e,main,7)+line(pose.e,pose.w,main,7)+
+    line(pose.p,pose.k,main,8)+line(pose.k,pose.f,main,8)+
+    "<circle cx='"+pose.h[0].toFixed(1)+"' cy='"+pose.h[1].toFixed(1)+"' r='13' fill='"+main+"'/></svg>";
+  $("#demo-stage").innerHTML=svg;
+}
+function demoLoop(ts){
+  if(!demoCurrent) return;
+  if(!demoStart) demoStart=ts;
+  var cycle=((ts-demoStart)%2600)/2600;
+  var t=cycle<0.5?cycle*2:(1-cycle)*2;
+  t=t*t*(3-2*t);
+  demoFrame(t);
+  demoRaf=requestAnimationFrame(demoLoop);
+}
+function openDemo(name,detail){
+  demoCurrent=demoFor(name);
+  $("#demo-title").textContent=name;
+  $("#demo-kicker").textContent="Execução · "+demoCurrent.label+(detail?" · "+detail:"");
+  $("#demo-cues").innerHTML=demoCurrent.cues.map(function(c){return "<li>"+esc(c)+"</li>";}).join("");
+  $("#demo-overlay").className="demo-overlay on";
+  demoStart=0;
+  var reduced=false;
+  try{ reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  if(reduced){ demoFrame(0.5); }
+  else{ if(demoRaf) cancelAnimationFrame(demoRaf); demoRaf=requestAnimationFrame(demoLoop); }
+  $("#demo-close").focus();
+}
+function closeDemo(){
+  $("#demo-overlay").className="demo-overlay";
+  demoCurrent=null;
+  if(demoRaf) cancelAnimationFrame(demoRaf);
+  demoRaf=null;
+}
+
+/* ================= render: teste ================= */
+function renderTeste(){
+  var reads=S.testReads;
+  var ok=reads.filter(function(r){return r.ok;}).length;
+  var distinct={}; reads.forEach(function(r){ if(r.ok) distinct[r.tag]=1; });
+  $("#stat-total").textContent=reads.length;
+  $("#stat-ok").textContent=ok;
+  $("#stat-tags").textContent=Object.keys(distinct).length;
+  if(reads.length){
+    var last=reads[0];
+    $("#last-serial").textContent=last.tag;
+    $("#last-when").textContent=(last.ok?"Lida":"Falha")+" às "+clock(last.ts)+" · via "+last.source;
+    $("#bigread").className="bigread"+(last.ok?" hit":"");
+  }else{
+    $("#last-serial").textContent="— nenhuma ainda —";
+    $("#last-when").textContent="Encoste uma tag ou use a simulação abaixo";
+    $("#bigread").className="bigread";
+  }
+  $("#test-log").innerHTML = reads.length ? reads.slice(0,15).map(function(r){
+    return "<li><span class='mono'>"+esc(r.tag)+"</span><span>"+(r.ok?"<span class='pill ok'>sucesso</span>":"<span class='pill bad'>falha</span>")+
+      " <span class='mut small'>"+esc(r.source)+"</span></span><time>"+clock(r.ts)+"</time></li>";
+  }).join("") : "<li class='empty'>Nenhuma leitura ainda.</li>";
+  nfcStatusUI();
+}
+
+/* ================= render: equipes ================= */
+function renderPairs(){
+  var opts=[1,2,4,8];
+  $("#pairs-seg").innerHTML=opts.map(function(n){
+    return "<button type='button' data-pairs='"+n+"' aria-pressed='"+(S.pairs===n)+"'>"+n+" + "+n+"</button>";
+  }).join("");
+  $("#pairs-desc").textContent="Formato atual: "+S.pairs+" corrida(s) e "+S.pairs+" estação(ões)"+
+    (S.pairs===8?" (padrão Hyrox)":" (reduzido para teste)")+
+    ". Pontos: Largada → "+segmentNames().join(" → ")+" → Chegada.";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pairs]"),function(b){
+    b.onclick=function(){
+      var n=parseInt(b.getAttribute("data-pairs"),10);
+      if(n===S.pairs) return;
+      S.pairs=n; resetRace(); renderAll();
+    };
+  });
+}
+function heatPill(h){
+  if(S.finishedHeats.indexOf(h)>=0) return "<span class='pill'>encerrada</span>";
+  if(S.activeHeat===h) return "<span class='pill lime'>em prova / liberada</span>";
+  return "<span class='pill warnp'>aguardando</span>";
+}
+function renderEquipes(){
+  renderPairs();
+  var hs=heats(), html="";
+  if(!S.teams.length) html="<div class='card'><p class='empty'>Nenhum atleta/equipe cadastrado. Cadastre o primeiro no formulário abaixo.</p></div>";
+  hs.forEach(function(h){
+    html+="<div class='heat-head'><h3>Bateria "+h+"</h3>"+heatPill(h)+
+      "<span class='mut small'>"+teamsOfHeat(h).length+" atleta(s)/equipe(s)</span></div>";
+    teamsOfHeat(h).forEach(function(t){
+      html+="<article class='team'><div class='top'><div><h4>"+esc(t.name)+"</h4>"+
+        "<span class='mut small'>"+CAT[t.cat]+" · Bateria "+t.heat+" · "+esc(currentSegment(t))+"</span></div>"+
+        "<div class='btnrow' style='margin:0'>"+
+        "<button class='btn iconbtn' data-edit='"+t.id+"'>Editar</button>"+
+        "<button class='btn iconbtn danger' data-del='"+t.id+"'>Excluir</button></div></div>"+
+        "<ul class='members'>"+t.members.map(function(m){
+          return "<li><span>"+esc(m.name)+"</span>"+(m.tag?"<span class='chip'>"+esc(m.tag)+"</span>":"<span class='chip none'>sem tag</span>")+"</li>";
+        }).join("")+"</ul></article>";
+    });
+  });
+  $("#teams-list").innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"),function(b){
+    b.onclick=function(){ startEdit(b.getAttribute("data-edit")); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-del]"),function(b){
+    b.onclick=function(){
+      var id=b.getAttribute("data-del");
+      if(confirmArm["del"+id]){ S.teams=S.teams.filter(function(t){return t.id!==id;}); save(); renderAll(); }
+      else{ confirmArm["del"+id]=true; b.textContent="Confirmar exclusão?"; setTimeout(function(){confirmArm["del"+id]=false;renderEquipes();},3500); }
+    };
+  });
+}
+function memberInputs(cat,values){
+  var lbl=$("#f-name-label"), inp=$("#f-name");
+  if(lbl) lbl.textContent = cat===1 ? "Nome do atleta (individual)" : "Nome da equipe";
+  if(inp) inp.placeholder = cat===1 ? "Ex.: Fagner" : "Ex.: Equipe E";
+  var html="";
+  for(var i=0;i<cat;i++){
+    html+="<label class='f' for='f-m"+i+"'>Atleta "+(i+1)+"</label>"+
+      "<input type='text' id='f-m"+i+"' placeholder='Nome do atleta "+(i+1)+"' autocomplete='off' value='"+esc(values&&values[i]||"")+"'>";
+  }
+  $("#f-members").innerHTML=html;
+}
+function startEdit(id){
+  var t=S.teams.filter(function(x){return x.id===id;})[0]; if(!t)return;
+  editingId=id;
+  $("#form-title").textContent="Editar "+t.name;
+  $("#f-name").value=t.name; $("#f-cat").value=String(t.cat); $("#f-heat").value=t.heat;
+  memberInputs(t.cat,t.members.map(function(m){return m.name;}));
+  $("#form-cancel").hidden=false; $("#form-save").textContent="Salvar alterações";
+  $("#team-form").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function cancelEdit(){
+  editingId=null; $("#form-title").textContent="Cadastrar atleta / equipe";
+  $("#f-name").value=""; $("#f-cat").value="2"; $("#f-heat").value=String(nextHeat()||1);
+  memberInputs(2,null); $("#form-cancel").hidden=true; $("#form-save").textContent="Salvar";
+}
+
+
+/* ================= render: provas ================= */
+function unitOptions(sel){
+  return Object.keys(UNITS).map(function(u){
+    return "<option value='"+u+"'"+(u===sel?" selected":"")+">"+UNITS[u]+"</option>";
+  }).join("");
+}
+function renderProvas(){
+  var scope=S.wod.scope;
+  $("#wod-scope").innerHTML=
+    "<button type='button' data-scope='athlete' aria-pressed='"+(scope==="athlete")+"'>Por atleta</button>"+
+    "<button type='button' data-scope='team' aria-pressed='"+(scope==="team")+"'>Total da equipe</button>";
+  $("#wod-scope-desc").textContent = scope==="athlete"
+    ? "A quantidade cadastrada é de cada atleta: numa dupla ela dobra, no trio triplica, no quarteto quadruplica. No individual, é a quantidade exata (Murph: 100 pull-ups)."
+    : "A quantidade cadastrada é o total que a equipe precisa completar somando os integrantes. No individual, é a quantidade exata.";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-scope]"),function(b){
+    b.onclick=function(){ S.wod.scope=b.getAttribute("data-scope"); save(); renderAll(); };
+  });
+  $("#wod-summary-title").textContent="Provas selecionadas para o dia ("+S.wod.items.length+")";
+  $("#wod-summary").innerHTML = S.wod.items.length
+    ? "<div class='summarylist'>"+S.wod.items.map(function(it,i){
+        return "<span class='pill lime'>"+(i+1)+". "+esc(it.name)+" · "+fmtQty(it.qty)+" "+UNIT_SHORT[it.unit]+(it.detail?" · "+esc(it.detail):"")+"</span>";
+      }).join("")+"</div><p class='mut small' style='margin:10px 0 0'>Edite nome, quantidade, unidade e carga de cada uma nos cartões abaixo; use Subir/Descer para mudar a ordem do dia.</p>"
+    : "<p class='empty'>Nenhuma prova selecionada ainda. Aplique um modelo pronto, adicione da biblioteca abaixo ou cadastre manualmente.</p>";
+  var html="";
+  if(!S.wod.items.length) html="<div class='card'><p class='empty'>Nenhuma prova selecionada. Escolha na biblioteca de Cross e HYROX abaixo.</p></div>";
+  S.wod.items.forEach(function(it,i){
+    html+="<div class='wodrow'><div class='head' style='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center'>"+
+      "<span><span class='idx'>"+(i+1)+".</span> <strong>"+esc(it.name)+"</strong> "+
+      "<span class='pill lime'>"+fmtQty(it.qty)+" "+UNITS[it.unit]+(scope==="athlete"?" por atleta":" no total")+"</span>"+
+      (it.detail?" <span class='pill'>"+esc(it.detail)+"</span>":"")+"</span>"+
+      "<span class='btnrow' style='margin:0'>"+
+      "<button type='button' class='btn iconbtn' data-wod-up='"+it.id+"'"+(i===0?" disabled":"")+">↑ Subir</button>"+
+      "<button type='button' class='btn iconbtn' data-wod-down='"+it.id+"'"+(i===S.wod.items.length-1?" disabled":"")+">↓ Descer</button>"+
+      "<button type='button' class='btn iconbtn' data-wod-demo='"+it.id+"'>▶ Ver execução</button>"+
+      "<button type='button' class='btn iconbtn danger' data-wod-del='"+it.id+"'>Excluir</button></span></div>"+
+      "<div class='wodgrid'>"+
+      "<div><label class='f' for='wn-"+it.id+"'>Nome</label><input type='text' id='wn-"+it.id+"' data-wod-name='"+it.id+"' value='"+esc(it.name)+"' autocomplete='off'></div>"+
+      "<div><label class='f' for='wq-"+it.id+"'>Quantidade necessária</label><input type='number' id='wq-"+it.id+"' data-wod-qty='"+it.id+"' min='1' step='1' inputmode='numeric' value='"+esc(it.qty)+"'></div>"+
+      "<div><label class='f' for='wu-"+it.id+"'>Unidade</label><select id='wu-"+it.id+"' data-wod-unit='"+it.id+"'>"+unitOptions(it.unit)+"</select></div>"+
+      "<div class='full'><label class='f' for='wd-"+it.id+"'>Carga / observação (editável)</label><input type='text' id='wd-"+it.id+"' data-wod-detail='"+it.id+"' value='"+esc(it.detail||"")+"' placeholder='Ex.: 43 kg masc. · 29 kg fem.' autocomplete='off'></div>"+
+      "</div></div>";
+  });
+  $("#wod-list").innerHTML=html;
+  function findItem(id){ return S.wod.items.filter(function(x){return x.id===id;})[0]; }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wod-name]"),function(inp){
+    inp.onchange=function(){ var it=findItem(inp.getAttribute("data-wod-name"));
+      if(it&&inp.value.trim()){ it.name=inp.value.trim(); save(); renderAll(); } };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wod-qty]"),function(inp){
+    inp.onchange=function(){ var it=findItem(inp.getAttribute("data-wod-qty"));
+      var q=parseInt(inp.value,10);
+      if(it&&q>0){ it.qty=q; save(); renderAll();
+        showMsg("#wod-msg","ok","Quantidade de <strong>"+esc(it.name)+"</strong> atualizada para "+fmtQty(q)+" "+UNITS[it.unit]+". Contagens já lançadas foram mantidas."); }
+      else renderProvas(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wod-detail]"),function(inp){
+    inp.onchange=function(){ var it=findItem(inp.getAttribute("data-wod-detail"));
+      if(it){ it.detail=inp.value.trim(); save(); renderAll(); } };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wod-unit]"),function(sel){
+    sel.onchange=function(){ var it=findItem(sel.getAttribute("data-wod-unit"));
+      if(it){ it.unit=sel.value; save(); renderAll(); } };
+  });
+  function move(id,dir){
+    var i=S.wod.items.findIndex(function(x){return x.id===id;}), j=i+dir;
+    if(i<0||j<0||j>=S.wod.items.length) return;
+    var tmp=S.wod.items[i]; S.wod.items[i]=S.wod.items[j]; S.wod.items[j]=tmp;
+    save(); renderAll();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wod-demo]"),function(b){
+    b.onclick=function(){ var it=findItem(b.getAttribute("data-wod-demo")); if(it) openDemo(it.name,it.detail); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wod-up]"),function(b){
+    b.onclick=function(){ move(b.getAttribute("data-wod-up"),-1); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wod-down]"),function(b){
+    b.onclick=function(){ move(b.getAttribute("data-wod-down"),1); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wod-del]"),function(b){
+    b.onclick=function(){
+      var id=b.getAttribute("data-wod-del"), it=findItem(id);
+      if(confirmArm["wod"+id]){
+        S.wod.items=S.wod.items.filter(function(x){return x.id!==id;});
+        S.teams.forEach(function(t){ delete t.progress[id]; });
+        confirmArm["wod"+id]=false; save(); renderAll();
+        showMsg("#wod-msg","info","Prova <strong>"+esc(it?it.name:"")+"</strong> excluída.");
+      }else{
+        confirmArm["wod"+id]=true; b.textContent="Confirmar exclusão?";
+        setTimeout(function(){confirmArm["wod"+id]=false;renderProvas();},3500);
+      }
+    };
+  });
+  renderCatalog();
+}
+function catalogValue(c){
+  var d=catalogDraft[c.id]||{};
+  return {name:c.name,
+    qty:(d.qty!=null?d.qty:c.qty),
+    unit:(d.unit||c.unit),
+    detail:(d.detail!=null?d.detail:c.detail)};
+}
+function renderCatalog(){
+  var filters=[["todos","Todos"]].concat(Object.keys(CATALOG_CATS).map(function(k){return [k,CATALOG_CATS[k]];}));
+  $("#cat-filters").innerHTML=filters.map(function(f){
+    return "<button type='button' data-catfilter='"+f[0]+"' aria-pressed='"+(catalogFilter===f[0])+"'>"+f[1]+"</button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-catfilter]"),function(b){
+    b.onclick=function(){ catalogFilter=b.getAttribute("data-catfilter"); renderCatalog(); };
+  });
+  var q=catalogQuery.trim().toLowerCase();
+  var list=CATALOG.filter(function(c){
+    if(catalogFilter!=="todos"&&c.cat!==catalogFilter) return false;
+    if(q && (c.name+" "+CATALOG_CATS[c.cat]).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  $("#cat-count").textContent="Mostrando "+list.length+" de "+CATALOG.length+" exercícios e máquinas da biblioteca.";
+  $("#cat-list").innerHTML=list.length?list.map(function(c){
+    var v=catalogValue(c);
+    var inDay=S.wod.items.filter(function(it){return it.name===c.name;}).length;
+    return "<article class='catrow'><div class='chead'><h4>"+esc(c.name)+"</h4>"+
+      "<span><span class='pill'>"+CATALOG_CATS[c.cat]+"</span>"+
+      (inDay?" <span class='pill ok'>no dia ×"+inDay+"</span>":"")+"</span></div>"+
+      "<div class='catfields'>"+
+      "<div><label for='cq-"+c.id+"'>Quantidade</label><input type='number' id='cq-"+c.id+"' data-cat-qty='"+c.id+"' min='1' step='1' inputmode='numeric' value='"+esc(v.qty)+"'></div>"+
+      "<div><label for='cu-"+c.id+"'>Unidade</label><select id='cu-"+c.id+"' data-cat-unit='"+c.id+"'>"+unitOptions(v.unit)+"</select></div>"+
+      "<div class='full'><label for='cd-"+c.id+"'>Carga / observação</label><input type='text' id='cd-"+c.id+"' data-cat-detail='"+c.id+"' value='"+esc(v.detail)+"' placeholder='Carga ou observação do evento' autocomplete='off'></div>"+
+      "</div>"+
+      "<button type='button' class='btn demobtn' data-cat-demo='"+c.id+"'>▶ Ver execução</button>"+
+      "<button type='button' class='btn primary addbtn' data-cat-add='"+c.id+"'>Adicionar ao dia</button></article>";
+  }).join(""):"<p class='empty'>Nada encontrado para essa busca. Tente outro nome ou cadastre manualmente abaixo.</p>";
+  function draft(id,field,value){
+    if(!catalogDraft[id]) catalogDraft[id]={};
+    catalogDraft[id][field]=value;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cat-qty]"),function(inp){
+    inp.oninput=function(){ draft(inp.getAttribute("data-cat-qty"),"qty",inp.value); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cat-unit]"),function(sel){
+    sel.onchange=function(){ draft(sel.getAttribute("data-cat-unit"),"unit",sel.value); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cat-detail]"),function(inp){
+    inp.oninput=function(){ draft(inp.getAttribute("data-cat-detail"),"detail",inp.value); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cat-demo]"),function(b){
+    b.onclick=function(){
+      var c=CATALOG.filter(function(x){return x.id===b.getAttribute("data-cat-demo");})[0];
+      if(c) openDemo(c.name,catalogValue(c).detail);
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cat-add]"),function(b){
+    b.onclick=function(){
+      var c=CATALOG.filter(function(x){return x.id===b.getAttribute("data-cat-add");})[0];
+      if(!c) return;
+      var v=catalogValue(c), qty=parseInt(v.qty,10);
+      if(!qty||qty<1){ showMsg("#wod-msg","err","Informe uma quantidade válida (1 ou mais) para <strong>"+esc(c.name)+"</strong> antes de adicionar."); return; }
+      S.wod.items.push({id:uid(),name:c.name,qty:qty,unit:v.unit,detail:String(v.detail||"").trim()});
+      save(); feedback("ok"); renderAll();
+      showMsg("#wod-msg","ok","<strong>"+esc(c.name)+"</strong> entrou nas provas do dia: "+fmtQty(qty)+" "+UNITS[v.unit]+
+        (v.detail?" · "+esc(v.detail):"")+". Está na posição "+S.wod.items.length+" — edite ou reordene nos cartões acima.");
+      var el=$("#wod-summary-title"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+    };
+  });
+}
+
+/* ================= render: contagem ================= */
+function stepsFor(unit){
+  if(unit==="m") return [100,200,400];
+  if(unit==="s") return [10,30,60];
+  return [1,5,10];
+}
+function statusPill(pr){
+  if(pr.complete) return "<span class='pill ok'>✓ completo</span>";
+  if(pr.done>0) return "<span class='pill warnp'>incompleto — faltam "+fmtQty(pr.missing)+"</span>";
+  return "<span class='pill'>não iniciado</span>";
+}
+function renderContagem(){
+  var listEl=$("#count-teams"), body=$("#count-body");
+  if(!S.teams.length){
+    listEl.innerHTML="<p class='empty'>Cadastre atletas/equipes na tela 2 primeiro.</p>";
+    body.innerHTML=""; return;
+  }
+  if(!countTeamId || !S.teams.some(function(t){return t.id===countTeamId;})){
+    var first=(S.activeHeat!=null?teamsOfHeat(S.activeHeat)[0]:null)||S.teams[0];
+    countTeamId=first.id;
+  }
+  var html="";
+  heats().forEach(function(h){
+    html+="<p class='mut' style='margin:8px 0 0'><strong>Bateria "+h+"</strong>"+(S.activeHeat===h?" <span class='pill lime'>em prova</span>":"")+"</p>";
+    teamsOfHeat(h).forEach(function(t){
+      var ws=wodSummary(t);
+      html+="<button type='button' class='athlete-btn' data-count-team='"+t.id+"' aria-pressed='"+(countTeamId===t.id)+"'>"+
+        "<span>"+esc(t.name)+"<span class='sub'>"+CAT[t.cat]+" · "+esc(currentSegment(t))+"</span></span>"+
+        "<span class='pill "+(ws.all?"ok":"")+"'>"+ws.complete+"/"+ws.total+" provas</span></button>";
+    });
+  });
+  listEl.innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-count-team]"),function(b){
+    b.onclick=function(){ countTeamId=b.getAttribute("data-count-team"); renderContagem(); };
+  });
+
+  var team=S.teams.filter(function(t){return t.id===countTeamId;})[0];
+  var ws=wodSummary(team), el=teamElapsed(team);
+  var out="<div class='card'><h3>"+esc(team.name)+" · "+CAT[team.cat]+" · Bateria "+team.heat+"</h3>"+
+    "<p class='mut' style='margin:8px 0 0'>"+esc(team.members.map(function(m){return m.name;}).join(", "))+
+    " · "+esc(currentSegment(team))+" · tempo "+(el==null?"--:--":fmt(el))+
+    (team.finishedAt?" · <strong>terminou em "+fmtT(el)+"</strong>":"")+"</p>"+
+    "<p style='margin:10px 0 0'>"+(ws.all?"<span class='pill ok'>✓ todas as provas completas ("+ws.complete+"/"+ws.total+")</span>"
+      :"<span class='pill warnp'>"+ws.complete+" de "+ws.total+" provas completas</span>")+
+    " <span class='mut small'>Quantidade "+(S.wod.scope==="athlete"?"por atleta":"total da equipe")+
+    (S.wod.scope==="athlete"&&team.members.length>1?" — necessário já multiplicado por "+team.members.length:"")+"</span></p></div>";
+  if(team.finishedAt && !ws.all && S.wod.items.length){
+    out+="<div class='alert'><h3>Chegou com prova incompleta</h3><p>"+esc(team.name)+
+      " cruzou a chegada, mas ainda falta quantidade em prova(s) abaixo. Confira com o juiz antes de fechar o resultado.</p></div>";
+  }
+  if(!S.wod.items.length){
+    out+="<div class='card'><p class='empty'>Nenhuma prova cadastrada. Cadastre na tela 3 (Provas).</p></div>";
+  }
+  S.wod.items.forEach(function(it,i){
+    var pr=progOf(team,it);
+    var pct=pr.req?Math.min(100,Math.round(pr.done/pr.req*100)):0;
+    var steps=stepsFor(it.unit);
+    out+="<article class='countrow"+(pr.complete?" done":"")+"'><div class='head'>"+
+      "<h4>"+(i+1)+". "+esc(it.name)+(it.detail?" <span class='mut small'>"+esc(it.detail)+"</span>":"")+"</h4>"+statusPill(pr)+"</div>"+
+      "<div class='bignum'>"+fmtQty(pr.done)+" <small>/ "+fmtQty(pr.req)+" "+UNIT_SHORT[it.unit]+"</small></div>"+
+      "<p class='mut' style='margin:6px 0 0'>Necessário: <strong>"+fmtQty(pr.req)+" "+UNITS[it.unit]+"</strong> · "+
+      "Completado: <strong>"+fmtQty(pr.done)+"</strong> · "+
+      (pr.complete?"<strong style='color:var(--green)'>Completou a quantidade necessária</strong> · terminou em <strong>"+doneAtLabel(team,pr)+"</strong>"
+                  :"Faltam: <strong>"+fmtQty(pr.missing)+" "+UNITS[it.unit]+"</strong>")+"</p>"+
+      "<div class='bar'><i style='width:"+pct+"%'></i></div>"+
+      "<div class='stepbtns'>"+
+      steps.slice().reverse().map(function(st){return "<button type='button' class='stepbtn' data-step='"+it.id+":"+(-st)+"'>−"+st+"</button>";}).join("")+
+      steps.map(function(st){return "<button type='button' class='stepbtn plus' data-step='"+it.id+":"+st+"'>+"+st+"</button>";}).join("")+
+      "</div>"+
+      "<div class='setrow'><input type='number' id='set-"+it.id+"' min='0' step='1' inputmode='numeric' placeholder='Valor exato completado' aria-label='Valor exato completado em "+esc(it.name)+"'>"+
+      "<button type='button' class='btn' data-set='"+it.id+"'>Lançar</button>"+
+      "<button type='button' class='btn primary' data-complete='"+it.id+"'>Marcar completo</button>"+
+      "<button type='button' class='btn' data-zero='"+it.id+"'>Zerar</button></div></article>";
+  });
+  body.innerHTML=out;
+
+  function apply(itemId,newDone){
+    var it=S.wod.items.filter(function(x){return x.id===itemId;})[0]; if(!it)return;
+    var was=progOf(team,it).complete;
+    var pr=setProgress(team,it,newDone);
+    if(pr.complete&&!was) feedback("closed"); else feedback("ok");
+    renderContagem(); renderTelao(); renderResultado();
+    showMsg("#count-msg",pr.complete?"ok":"info",
+      "<strong>"+esc(team.name)+"</strong> · "+esc(it.name)+": "+fmtQty(pr.done)+" de "+fmtQty(pr.req)+" "+UNITS[it.unit]+
+      (pr.complete?" — <strong>completo</strong>, terminou em "+doneAtLabel(team,pr)+"."
+                  :" — faltam "+fmtQty(pr.missing)+"."));
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-step]"),function(b){
+    b.onclick=function(){
+      var parts=b.getAttribute("data-step").split(":"), id=parts[0], delta=parseInt(parts[1],10);
+      var it=S.wod.items.filter(function(x){return x.id===id;})[0];
+      apply(id,progOf(team,it).done+delta);
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-set]"),function(b){
+    b.onclick=function(){
+      var id=b.getAttribute("data-set"), inp=$("#set-"+id), v=parseInt(inp.value,10);
+      if(isNaN(v)||v<0){ showMsg("#count-msg","err","Digite um valor válido (0 ou mais) para lançar."); return; }
+      apply(id,v);
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-complete]"),function(b){
+    b.onclick=function(){
+      var id=b.getAttribute("data-complete");
+      var it=S.wod.items.filter(function(x){return x.id===id;})[0];
+      apply(id,requiredFor(team,it));
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-zero]"),function(b){
+    b.onclick=function(){ apply(b.getAttribute("data-zero"),0); };
+  });
+}
+
+/* ================= render: check-in ================= */
+function renderCheckin(){
+  var html="";
+  if(!S.teams.length) html="<p class='empty'>Cadastre atletas/equipes na tela 2 primeiro.</p>";
+  heats().forEach(function(h){
+    html+="<p class='mut' style='margin:8px 0 0'><strong>Bateria "+h+"</strong></p>";
+    teamsOfHeat(h).forEach(function(t){
+      t.members.forEach(function(m){
+        html+="<button type='button' class='athlete-btn' data-athlete='"+m.id+"' aria-pressed='"+(selectedAthlete===m.id)+"'>"+
+          "<span>"+esc(m.name)+"<span class='sub'>"+esc(t.name)+" · "+CAT[t.cat]+"</span></span>"+
+          (m.tag?"<span class='chip'>"+esc(m.tag)+"</span>":"<span class='chip none'>sem tag</span>")+"</button>";
+      });
+    });
+  });
+  $("#checkin-list").innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-athlete]"),function(b){
+    b.onclick=function(){
+      selectedAthlete=b.getAttribute("data-athlete");
+      var f=null; S.teams.forEach(function(t){t.members.forEach(function(m){if(m.id===selectedAthlete)f={t:t,m:m};});});
+      $("#checkin-hint").innerHTML="Atleta selecionado: <strong>"+esc(f.m.name)+"</strong> ("+esc(f.t.name)+"). Agora encoste a tag ou toque numa simulada."+
+        (f.m.tag?" Tag atual: <strong>"+esc(f.m.tag)+"</strong> — encostar outra substitui.":"");
+      renderCheckin();
+    };
+  });
+}
+
+/* ================= render: leitor ================= */
+function renderReader(){
+  $("#point-grid").innerHTML=Object.keys(POINTS).map(function(k){
+    return "<button type='button' class='pointbtn' data-point='"+k+"' aria-pressed='"+(readerPoint===k)+"'>"+
+      "<span class='t'>"+POINTS[k].label+"</span><span class='d'>"+POINTS[k].desc+"</span></button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-point]"),function(b){
+    b.onclick=function(){ readerPoint=b.getAttribute("data-point"); renderReader(); };
+  });
+  renderReaderHeat();
+}
+function renderReaderHeat(){
+  var el=$("#reader-heat");
+  if(S.activeHeat!=null){
+    el.innerHTML="<div class='card' style='padding:14px 18px'><span class='pill lime'>Bateria "+S.activeHeat+" em prova</span> "+
+      "<span class='mut small'>"+teamsOfHeat(S.activeHeat).map(function(t){return esc(t.name);}).join(" · ")+"</span></div>";
+  }else{
+    var nh=nextHeat();
+    el.innerHTML="<div class='alert'><h3>Nenhuma bateria liberada</h3><p>"+
+      (nh!=null?"Libere a Bateria "+nh+" para começar as leituras.":"Todas as baterias foram encerradas. Veja o resultado na tela 8.")+
+      "</p>"+(nh!=null?"<div class='btnrow'><button class='btn primary' id='btn-release-reader'>Liberar Bateria "+nh+"</button></div>":"")+"</div>";
+    var b=$("#btn-release-reader");
+    if(b) b.onclick=function(){ S.activeHeat=nh; save(); renderAll(); };
+  }
+}
+
+/* ================= render: telão ================= */
+function rankTeams(list){
+  return list.slice().sort(function(a,b){
+    if(a.finishedAt&&b.finishedAt) return teamElapsed(a)-teamElapsed(b);
+    if(a.finishedAt) return -1; if(b.finishedAt) return 1;
+    if(b.cpIndex!==a.cpIndex) return b.cpIndex-a.cpIndex;
+    if(b.passed.length!==a.passed.length) return b.passed.length-a.passed.length;
+    return (teamElapsed(a)||0)-(teamElapsed(b)||0);
+  });
+}
+function renderTelao(){
+  var head=$("#telao-head"), alerts=$("#telao-alerts"), teamsEl=$("#telao-teams"),
+      rankEl=$("#telao-rank"), ctrl=$("#telao-controls");
+  var h=S.activeHeat, nh=nextHeat();
+  if(h==null){
+    head.innerHTML="<div class='card' style='text-align:center;padding:28px 16px'>"+
+      "<div class='telao-sub'>"+(nh!=null?"Próxima bateria":"Evento encerrado")+"</div>"+
+      "<div class='telao-clock'>"+(nh!=null?"BATERIA "+nh:"FIM")+"</div>"+
+      "<p class='mut'>"+(nh!=null?"Aguardando liberação da mesa de controle.":"Todas as baterias encerradas — resultado na tela 8.")+"</p></div>";
+    alerts.innerHTML=""; teamsEl.innerHTML=""; rankEl.innerHTML="<li class='empty'>Sem bateria em prova.</li>";
+    ctrl.innerHTML= nh!=null
+      ? "<div class='btnrow'><button class='btn primary big' id='btn-release'>Liberar Bateria "+nh+" para largada</button></div>"
+      : "<div class='btnrow'><button class='btn' id='btn-restart2'>Reiniciar prova</button></div>";
+  }else{
+    var list=teamsOfHeat(h);
+    var started=list.filter(function(t){return t.cpTimes.length;});
+    var t0=started.length?Math.min.apply(null,started.map(function(t){return t.cpTimes[0];})):null;
+    head.innerHTML="<div class='card' style='text-align:center;padding:22px 16px'>"+
+      "<div class='telao-sub'>Bateria "+h+" em prova</div>"+
+      "<div class='telao-clock' data-heat-clock='"+(t0||"")+"'>"+(t0?fmt(Date.now()-t0):"00:00")+"</div>"+
+      "<p class='mut' style='margin:4px 0 0'>"+(t0?"Tempo desde a primeira largada":"Aguardando largada no leitor (ponto Largada / Chegada)")+"</p></div>";
+
+    var alertHtml="";
+    list.forEach(function(t){
+      if(t.passed.length && !t.finishedAt){
+        var cps=checkpoints();
+        alertHtml+="<div class='alert'><h3>⚠ Trecho aberto — "+esc(t.name)+"</h3>"+
+          "<p>"+t.passed.length+" de "+t.members.length+" passaram em <strong>"+esc(cps[t.cpIndex].label)+"</strong>. "+
+          "Faltou: <strong>"+esc(missingNames(t).join(", "))+"</strong> — volta e completa com o tempo correndo.</p></div>";
+      }
+    });
+    alerts.innerHTML=alertHtml;
+
+    teamsEl.innerHTML=list.map(function(t){
+      var el=teamElapsed(t);
+      return "<article class='livecard'><h4>"+esc(t.name)+" <span class='pill'>"+CAT[t.cat]+"</span>"+
+        (t.finishedAt?" <span class='pill ok'>concluiu</span>":"")+"</h4>"+
+        "<div class='mut small'>"+esc(currentSegment(t))+
+        (t.passed.length?" · "+t.passed.length+"/"+t.members.length+" passaram, faltam "+esc(missingNames(t).join(", ")):"")+"</div>"+
+        "<div class='tm' data-team-timer='"+t.id+"'>"+(el==null?"--:--":fmt(el))+"</div>"+
+        "<div class='bar'><i style='width:"+progressPct(t)+"%'></i></div>"+wodListHtml(t,false)+"</article>";
+    }).join("") || "<p class='empty'>Sem atletas/equipes nesta bateria.</p>";
+
+    rankEl.innerHTML=rankTeams(list).map(function(t,i){
+      var el=teamElapsed(t);
+      return "<li><span class='pos'>"+(i+1)+"º</span><span><strong>"+esc(t.name)+"</strong> "+
+        "<span class='mut small'>"+CAT[t.cat]+" · "+esc(currentSegment(t))+"</span></span>"+
+        "<span class='rt' data-team-timer='"+t.id+"'>"+(el==null?"--:--":fmt(el))+"</span></li>";
+    }).join("");
+
+    var allDone=list.length && list.every(function(t){return t.finishedAt;});
+    var following=heats().filter(function(x){return x>h && S.finishedHeats.indexOf(x)<0;})[0];
+    ctrl.innerHTML="<div class='btnrow'>"+
+      "<button class='btn "+(allDone?"primary":"warn")+" big' id='btn-close-heat'>Encerrar Bateria "+h+
+      (following!=null?" e liberar a "+following:"")+"</button></div>"+
+      (allDone?"<p class='mut small'>Todas as equipes concluíram. Pode encerrar.</p>":
+        "<p class='mut small'>Ainda há equipe em prova — encerrar agora pede confirmação e congela os tempos como estão.</p>")+
+      (following!=null?"<p class='mut small'>Bateria "+following+" travada até a "+h+" ser encerrada.</p>":"");
+    $("#btn-close-heat").onclick=function(){
+      if(!allDone && !confirmArm.closeHeat){
+        confirmArm.closeHeat=true;
+        showMsg("#telao-msg","err","Tem equipe ainda em prova. Toque de novo em <strong>Encerrar</strong> para confirmar mesmo assim.");
+        setTimeout(function(){confirmArm.closeHeat=false;},4000); return;
+      }
+      confirmArm.closeHeat=false;
+      S.finishedHeats.push(h); S.activeHeat=null; save(); feedback("closed");
+      renderAll();
+      showMsg("#telao-msg","ok","Bateria "+h+" encerrada."+(following!=null?" Agora libere a Bateria "+following+" quando estiver pronta — e faça o check-in das tags reutilizadas.":" Evento concluído."));
+    };
+  }
+  var rel=$("#btn-release");
+  if(rel) rel.onclick=function(){ S.activeHeat=nh; save(); feedback("ok"); renderAll(); };
+  var rs=$("#btn-restart2");
+  if(rs) rs.onclick=function(){ resetRace(); renderAll(); };
+}
+
+function wodListHtml(t,full){
+  if(!S.wod.items.length) return "";
+  var ws=wodSummary(t);
+  var head="<p style='margin:12px 0 0'><strong>Provas: "+ws.complete+"/"+ws.total+" completas</strong>"+
+    (ws.all?" <span class='pill ok'>✓ completou tudo</span>":"")+"</p>";
+  var lis=S.wod.items.map(function(it){
+    var pr=progOf(t,it);
+    var right=pr.complete
+      ? "<span class='st' style='color:var(--green)'>✓ "+fmtQty(pr.done)+"/"+fmtQty(pr.req)+" "+UNIT_SHORT[it.unit]+"</span>"
+      : "<span class='st'>"+fmtQty(pr.done)+"/"+fmtQty(pr.req)+" "+UNIT_SHORT[it.unit]+" · faltam "+fmtQty(pr.missing)+"</span>";
+    var extra=full
+      ? "<br><span class='mut small'>Necessário "+fmtQty(pr.req)+" "+UNITS[it.unit]+" · completado "+fmtQty(pr.done)+
+        " · faltou "+fmtQty(pr.missing)+" · "+(pr.complete?"completo, terminou em "+doneAtLabel(t,pr):"incompleto")+"</span>"
+      : (pr.complete?"<br><span class='mut small'>terminou em "+doneAtLabel(t,pr)+"</span>":"");
+    return "<li><span>"+esc(it.name)+(it.detail?" <span class='mut small'>"+esc(it.detail)+"</span>":"")+extra+"</span>"+right+"</li>";
+  }).join("");
+  return head+"<ul class='wodmini'>"+lis+"</ul>";
+}
+
+/* ================= render: resultado ================= */
+function renderResultado(){
+  var names=segmentNames();
+  /* rankings por categoria */
+  var html="";
+  [1,2,3,4].forEach(function(cat){
+    var list=S.teams.filter(function(t){return t.cat===cat;});
+    if(!list.length) return;
+    html+="<div class='card'><h3>Ranking — "+CAT[cat]+"</h3><ol class='rank'>"+
+      rankTeams(list).map(function(t,i){
+        var el=teamElapsed(t);
+        return "<li><span class='pos'>"+(i+1)+"º</span><span><strong>"+esc(t.name)+"</strong> "+
+          "<span class='mut small'>Bateria "+t.heat+" · "+(t.finishedAt?"concluiu":esc(currentSegment(t)))+
+          (S.wod.items.length?" · provas "+wodSummary(t).complete+"/"+wodSummary(t).total:"")+"</span></span>"+
+          "<span class='rt'>"+(el==null?"--:--":fmtT(el))+"</span></li>";
+      }).join("")+"</ol></div>";
+  });
+  $("#result-rankings").innerHTML=html||"<div class='card'><p class='empty'>Sem atletas/equipes cadastrados.</p></div>";
+
+  $("#result-teams").innerHTML=S.teams.slice().sort(function(a,b){return a.heat-b.heat||a.cat-b.cat;}).map(function(t){
+    var el=teamElapsed(t);
+    var segs=names.map(function(n,i){
+      var v=(t.cpTimes[i]!=null&&t.cpTimes[i+1]!=null)?fmtT(t.cpTimes[i+1]-t.cpTimes[i]):"—";
+      return "<li><span>"+esc(n)+"</span><span class='st'>"+v+"</span></li>";
+    }).join("");
+    return "<article class='team'><div class='top'><div><h4>"+esc(t.name)+"</h4>"+
+      "<span class='mut small'>"+CAT[t.cat]+" · Bateria "+t.heat+" · "+t.members.map(function(m){return esc(m.name);}).join(", ")+"</span></div>"+
+      "<div style='text-align:right'><div class='mut small'>TEMPO TOTAL</div><div class='total'>"+(el==null?"--:--":fmtT(el))+"</div>"+
+      "<span class='mut small'>"+(t.finishedAt?"terminou às "+clock(t.finishedAt):esc(currentSegment(t)))+"</span></div></div>"+
+      "<ul class='segs'>"+segs+"</ul>"+wodListHtml(t,true)+"</article>";
+  }).join("");
+  renderAudit();
+}
+function renderAudit(){
+  var el=$("#audit-log"); if(!el) return;
+  el.innerHTML=S.passages.length?S.passages.slice(0,40).map(function(p){
+    return "<li><span><strong>"+esc(p.athlete)+"</strong> <span class='mut small'>"+esc(p.team)+" · "+esc(POINTS[p.point].label)+" · "+esc(p.tag)+"</span><br>"+
+      "<span class='small'>"+esc(p.detail)+"</span></span>"+
+      "<span>"+(p.status==="válida"?"<span class='pill ok'>válida</span>":"<span class='pill bad'>ignorada</span>")+
+      " <time>"+clock(p.ts)+"</time></span></li>";
+  }).join(""):"<li class='empty'>Nenhuma passagem registrada ainda. Faça uma leitura na tela Leitor.</li>";
+}
+
+/* ================= navegação ================= */
+function switchTab(tab){
+  curTab=tab;
+  Array.prototype.forEach.call(document.querySelectorAll(".nav-btn"),function(b){
+    b.setAttribute("aria-selected", b.getAttribute("data-tab")===tab?"true":"false");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("section.tab"),function(s){
+    s.className="tab"+(s.id==="tab-"+tab?" on":"");
+  });
+  renderAll();
+  window.scrollTo({top:0});
+}
+function renderAll(){
+  renderTeste(); renderEquipes(); renderProvas(); renderCheckin(); renderReader(); renderContagem(); renderTelao(); renderResultado();
+}
+
+/* ================= eventos ================= */
+Array.prototype.forEach.call(document.querySelectorAll(".nav-btn"),function(b){
+  b.onclick=function(){ switchTab(b.getAttribute("data-tab")); };
+});
+/* botões de simulação TAG-01..05 */
+Array.prototype.forEach.call(document.querySelectorAll("[data-simtags]"),function(box){
+  box.innerHTML=[1,2,3,4,5].map(function(i){
+    return "<button type='button' class='tagbtn' data-sim='TAG-0"+i+"'>TAG-0"+i+"</button>";
+  }).join("");
+});
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-sim]"):null;
+  if(b) handleTag(b.getAttribute("data-sim"),"Simulação");
+});
+$("#btn-nfc").onclick=activateNFC;
+$("#btn-nfc-2").onclick=activateNFC;
+$("#btn-nfc-3").onclick=activateNFC;
+$("#btn-write").onclick=writeTestTag;
+$("#btn-download").onclick=downloadStandalone;
+$("#btn-clear-test").onclick=function(){ S.testReads=[]; save(); renderTeste(); };
+
+$("#f-cat").onchange=function(){
+  var cat=parseInt(this.value,10), vals=[];
+  for(var i=0;i<4;i++){ var el=$("#f-m"+i); vals.push(el?el.value:""); }
+  if(cat===1 && !vals[0]) vals[0]=$("#f-name").value;
+  memberInputs(cat,vals);
+};
+$("#form-cancel").onclick=cancelEdit;
+$("#team-form").onsubmit=function(ev){
+  ev.preventDefault();
+  var name=$("#f-name").value.trim(), cat=parseInt($("#f-cat").value,10),
+      heat=Math.max(1,parseInt($("#f-heat").value,10)||1), names=[];
+  for(var i=0;i<cat;i++) names.push(($("#f-m"+i).value||"").trim());
+  if(cat===1){ if(!name) name=names[0]; if(!names[0]) names[0]=name; }
+  if(!name){ showMsg("#form-msg","err",cat===1?"Informe o nome do atleta.":"Dê um nome à equipe."); return; }
+  if(names.some(function(n){return !n;})){ showMsg("#form-msg","err","Preencha o nome de todos os "+cat+" integrantes."); return; }
+  if(editingId){
+    var t=S.teams.filter(function(x){return x.id===editingId;})[0];
+    if(t){
+      t.name=name; t.heat=heat;
+      var old=t.members;
+      t.cat=cat;
+      t.members=names.map(function(n,i){ return {id:(old[i]&&old[i].id)||uid(),name:n,tag:(old[i]&&old[i].tag)||null}; });
+      t.passed=t.passed.filter(function(id){return t.members.some(function(m){return m.id===id;});});
+    }
+    showMsg("#form-msg","ok","<strong>"+esc(name)+"</strong> ("+CAT[cat]+") atualizado.");
+    cancelEdit();
+  }else{
+    S.teams.push(mkTeam(name,cat,heat,names,null));
+    if(S.activeHeat==null && S.finishedHeats.indexOf(heat)<0 && nextHeat()===heat) S.activeHeat=heat;
+    showMsg("#form-msg","ok","<strong>"+esc(name)+"</strong> ("+CAT[cat]+") na Bateria "+heat+". Faça o check-in da(s) tag(s) na tela 4.");
+    $("#f-name").value=""; memberInputs(cat,null);
+  }
+  save(); renderAll();
+};
+$("#btn-reset-race").onclick=function(){ resetRace(); renderAll(); };
+$("#btn-examples").onclick=function(){ S=exampleState(); selectedAthlete=null; cancelEdit(); save(); renderAll(); };
+$("#btn-clear-all").onclick=function(){
+  if(confirmArm.clear){ S={pairs:S.pairs,teams:[],activeHeat:null,finishedHeats:[],passages:[],testReads:S.testReads,wod:S.wod};
+    selectedAthlete=null; confirmArm.clear=false; save(); renderAll(); }
+  else{ confirmArm.clear=true; this.textContent="Confirmar: apagar atletas, equipes e tempos? (provas ficam)";
+    var btn=this; setTimeout(function(){confirmArm.clear=false;btn.textContent="Limpar tudo e cadastrar do zero";},4000); }
+};
+$("#btn-quicklink").onclick=function(){
+  var tags=["TAG-01","TAG-02","TAG-03","TAG-04","TAG-05"], i=0, done=[];
+  S.teams.forEach(function(t){ t.members.forEach(function(m){ if(m.tag&&tags.indexOf(m.tag)>=0)m.tag=null; }); });
+  teamsOfHeat(1).forEach(function(t){ t.members.forEach(function(m){ if(i<5){m.tag=tags[i++];done.push(m.name+" → "+m.tag);} }); });
+  save(); feedback("ok");
+  showMsg("#checkin-msg","ok","Vínculos da Bateria 1: "+esc(done.join(" · "))+".");
+  renderAll();
+};
+$("#btn-return-all").onclick=function(){
+  S.teams.forEach(function(t){ t.members.forEach(function(m){ m.tag=null; }); });
+  save(); feedback("ok");
+  showMsg("#checkin-msg","ok","Todas as tags devolvidas. Vincule de novo para a próxima bateria.");
+  renderAll();
+};
+
+$("#cat-search").oninput=function(){ catalogQuery=this.value; renderCatalog(); };
+$("#w-unit").innerHTML=unitOptions("reps");
+$("#wod-form").onsubmit=function(ev){
+  ev.preventDefault();
+  var name=$("#w-name").value.trim(), qty=parseInt($("#w-qty").value,10), unit=$("#w-unit").value,
+      detail=$("#w-detail").value.trim();
+  if(!name){ showMsg("#wod-msg","err","Informe o nome da prova."); return; }
+  if(!qty||qty<1){ showMsg("#wod-msg","err","Informe a quantidade necessária (1 ou mais)."); return; }
+  S.wod.items.push({id:uid(),name:name,qty:qty,unit:unit,detail:detail});
+  save(); $("#w-name").value=""; $("#w-qty").value=""; $("#w-detail").value="";
+  renderAll();
+  showMsg("#wod-msg","ok","Prova <strong>"+esc(name)+"</strong> adicionada: "+fmtQty(qty)+" "+UNITS[unit]+
+    (S.wod.scope==="athlete"?" por atleta.":" no total da equipe."));
+};
+function applyPreset(key,btn,label,build,okHtml){
+  if(confirmArm[key]){
+    S.wod=build();
+    S.teams.forEach(function(t){ t.progress={}; });
+    confirmArm[key]=false; btn.textContent=label;
+    save(); renderAll();
+    showMsg("#wod-msg","ok",okHtml);
+  }else{
+    confirmArm[key]=true; btn.textContent="Confirmar: trocar provas e zerar contagens?";
+    setTimeout(function(){confirmArm[key]=false;btn.textContent=label;},4000);
+  }
+}
+$("#btn-murph-adaptado").onclick=function(){
+  applyPreset("murphAdaptado",this,"Murph Adaptado Hyrox — 31/12 · 06h15 e 12h30",murphAdaptadoWod,
+    "<strong>Murph Adaptado Hyrox (31/12 · 06h15 e 12h30)</strong> aplicado: 1.600 m de corrida · 100 burpees · 200 wall balls · 300 avanços · 1.600 m de corrida, quantidade <strong>por atleta</strong>. Ajuste a carga do wall ball e qualquer quantidade nos cartões. Toque em <strong>▶ Ver execução</strong> em cada prova para ver o mini vídeo do movimento.");
+};
+$("#btn-hyrox").onclick=function(){
+  applyPreset("hyrox",this,"Aplicar HYROX completo",hyroxWod,
+    "<strong>HYROX completo</strong> aplicado: 8 corridas de 1.000 m + 8 estações, quantidade como <strong>total da equipe</strong> (no individual é a quantidade exata). Edite quantidades e cargas nos cartões para o seu evento.");
+};
+function renderMurphPresets(){
+  $("#murph-presets").innerHTML=MURPH_PRESETS.map(function(p,i){
+    return "<div class='preset'><span><span class='pill lime'>"+esc(p.tag)+"</span></span>"+
+      "<h4>"+esc(p.name)+"</h4><p>"+esc(p.desc)+"</p>"+
+      "<button type='button' class='btn warn' data-murph-preset='"+i+"'>Aplicar este Murph</button></div>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-murph-preset]"),function(b){
+    b.onclick=function(){
+      var p=MURPH_PRESETS[parseInt(b.getAttribute("data-murph-preset"),10)];
+      if(!p) return;
+      applyPreset(p.key,b,"Aplicar este Murph",p.build,
+        "<strong>"+esc(p.name)+"</strong> aplicado e contagens zeradas: "+esc(p.desc)+
+        " Quantidades, cargas e observações continuam editáveis nos cartões; toque em <strong>▶ Ver execução</strong> em cada prova para ver o mini vídeo do movimento.");
+    };
+  });
+}
+renderMurphPresets();
+$("#btn-clear-wod").onclick=function(){
+  applyPreset("clearWod",this,"Limpar provas do dia",
+    function(){ return {scope:S.wod.scope,items:[]}; },
+    "Provas do dia limpas. Escolha as próximas na biblioteca abaixo.");
+};
+$("#demo-close").onclick=closeDemo;
+$("#demo-ok").onclick=closeDemo;
+$("#demo-overlay").addEventListener("click",function(ev){ if(ev.target===this) closeDemo(); });
+document.addEventListener("keydown",function(ev){ if(ev.key==="Escape") closeDemo(); });
+$("#btn-undo").onclick=undoLast;
+$("#btn-undo-reader").onclick=undoLast;
+$("#btn-copy").onclick=function(){
+  var names=segmentNames(), lines=["RESULTADO — protótipo de cronometragem",""];
+  [1,2,3,4].forEach(function(cat){
+    var list=S.teams.filter(function(t){return t.cat===cat;});
+    if(!list.length)return;
+    lines.push(CAT[cat].toUpperCase());
+    rankTeams(list).forEach(function(t,i){
+      var el=teamElapsed(t);
+      lines.push((i+1)+"º "+t.name+" (Bateria "+t.heat+") — "+(el==null?"sem tempo":fmtT(el))+(t.finishedAt?"":" · "+currentSegment(t)));
+      names.forEach(function(n,j){
+        if(t.cpTimes[j]!=null&&t.cpTimes[j+1]!=null) lines.push("   "+n+": "+fmtT(t.cpTimes[j+1]-t.cpTimes[j]));
+      });
+      S.wod.items.forEach(function(it){
+        var pr=progOf(t,it);
+        lines.push("   Prova "+it.name+(it.detail?" ("+it.detail+")":"")+": necessário "+pr.req+" "+UNITS[it.unit]+
+          ", completado "+pr.done+", faltou "+pr.missing+
+          (pr.complete?" — completo, terminou em "+doneAtLabel(t,pr):" — incompleto"));
+      });
+    });
+    lines.push("");
+  });
+  var text=lines.join("\n");
+  function done(){ showMsg("#result-msg","ok","Resultado copiado — cole onde quiser (WhatsApp, planilha, regulamento)."); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand("copy");done();}catch(e){showMsg("#result-msg","err","Não consegui copiar automaticamente.");}
+    document.body.removeChild(ta);
+  }
+};
+
+/* cronômetros ao vivo sem redesenhar a tela */
+setInterval(function(){
+  var now=Date.now();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-team-timer]"),function(el){
+    var t=S.teams.filter(function(x){return x.id===el.getAttribute("data-team-timer");})[0];
+    if(!t)return; var v=teamElapsed(t,now); el.textContent=v==null?"--:--":fmt(v);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-heat-clock]"),function(el){
+    var t0=parseInt(el.getAttribute("data-heat-clock"),10);
+    if(t0) el.textContent=fmt(now-t0);
+  });
+},250);
+
+/* início */
+memberInputs(2,null);
+save();
+renderAll();
+</script>
+</body>
+</html>
