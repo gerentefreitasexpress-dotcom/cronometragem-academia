@@ -26,8 +26,28 @@ h1,h2,h3{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing:.02em
 
 /* nav */
 nav{position:sticky;top:0;z-index:50;background:rgba(10,11,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav-in{max-width:1120px;margin:0 auto;padding:10px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-@media(min-width:820px){.nav-in{grid-template-columns:repeat(8,1fr);gap:8px}}
+.nav-in{max-width:1120px;margin:0 auto;padding:10px 14px 6px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(min-width:820px){.nav-in{grid-template-columns:repeat(9,1fr);gap:8px}}
+.nav-btn.wide{grid-column:span 4}
+@media(min-width:820px){.nav-btn.wide{grid-column:auto}}
+/* faixa de sincronização: sempre visível, em qualquer tela */
+.sync-strip{max-width:1120px;margin:0 auto;padding:0 14px 10px;display:flex;align-items:center;gap:10px}
+.sync-strip .sync-txt{flex:1;min-width:0;font-size:13.5px;font-weight:700;color:var(--mut);line-height:1.3}
+.sync-strip .sync-txt b{color:var(--txt)}
+.sync-strip button{min-height:40px;padding:7px 14px;border-radius:999px;font-size:13.5px;flex:none}
+.dot.amber{background:var(--amber);box-shadow:0 0 0 4px rgba(255,176,46,.16)}
+.dot.red{background:var(--red);box-shadow:0 0 0 4px rgba(255,77,77,.16)}
+/* sincronização entre aparelhos */
+.sync-code{font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-align:center}
+.devlist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.devlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sync-status{border:2px solid var(--line);background:var(--panel2);border-radius:16px;padding:16px;margin-top:14px}
+.sync-status.online{border-color:#1e4d33;background:#0d2417}
+.sync-status.waiting{border-color:#5c4212;background:#241a06}
+.sync-status.offline{border-color:#5a2222;background:#2a1010}
+.sync-status .st-title{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700;text-transform:uppercase;line-height:1.05}
+.sync-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:700px){.sync-meta{grid-template-columns:repeat(4,1fr)}}
 .nav-btn{background:var(--panel2);color:var(--mut);border:1px solid var(--line);border-radius:12px;font-weight:700;font-size:13px;padding:8px 2px;line-height:1.15}
 @media(min-width:820px){.nav-btn{font-size:14px;padding:8px 4px}}
 .nav-btn .n{display:block;font-size:11px;font-weight:600;opacity:.75}
@@ -240,6 +260,12 @@ footer{color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);margin
     <button class="nav-btn" role="tab" data-tab="contagem" aria-selected="false"><span class="n">6</span>Contagem</button>
     <button class="nav-btn" role="tab" data-tab="telao" aria-selected="false"><span class="n">7</span>Telão</button>
     <button class="nav-btn" role="tab" data-tab="resultado" aria-selected="false"><span class="n">8</span>Resultado</button>
+    <button class="nav-btn wide" role="tab" data-tab="sync" aria-selected="false"><span class="n">9</span>Sincronizar aparelhos</button>
+  </div>
+  <div class="sync-strip" role="status" aria-live="polite">
+    <span class="dot" id="sync-dot"></span>
+    <span class="sync-txt" id="sync-strip-txt">Sincronização desligada — só neste aparelho</span>
+    <button type="button" class="btn" id="btn-goto-sync">Sincronizar</button>
   </div>
 </nav>
 
@@ -521,6 +547,96 @@ footer{color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);margin
   </div>
 </section>
 
+<!-- ============ 9 SINCRONIZAR ============ -->
+<section class="tab" id="tab-sync">
+  <h2 style="font-size:38px;text-transform:uppercase">Sincronizar aparelhos</h2>
+  <p class="lead">Um aparelho fica na <strong>largada/chegada da corrida</strong>, outro nos <strong>exercícios</strong>, outro no <strong>telão</strong> — e todos enxergam a mesma prova, em tempo real. Encostada da pulseira, check-in, contagem do juiz, atletas e provas <strong>propagam para todos os aparelhos da sala</strong> em segundos.</p>
+
+  <div class="alert" role="note">
+    <h3>Sincronização de protótipo — leia antes do evento</h3>
+    <p><strong>Todos os aparelhos precisam abrir o mesmo endereço</strong> — <strong>gerentefreitasexpress-dotcom.github.io/cronometragem-academia</strong> direto no Chrome — e digitar <strong>o mesmo código de sala</strong>. É gratuito e sem conta nova: a ligação usa um canal público de mensagens (broker MQTT da EMQX), mas o conteúdo da sala vai <strong>criptografado com o código da sala</strong> — quem monitorar o canal só vê texto cifrado. Por isso o <strong>código funciona como senha</strong>: use o código gerado, não poste o código em lugar público e não coloque dado sensível no cadastro — quem tiver o código entra na sala e vê nomes e tempos.</p>
+    <p>Precisa de <strong>internet</strong> nos aparelhos. Se a internet cair no meio, <strong>cada aparelho continua registrando localmente</strong> e envia tudo sozinho quando a conexão voltar. A faixa no topo da tela mostra o estado da conexão em qualquer tela.</p>
+  </div>
+
+  <div class="card">
+    <h3>Como montar a sala</h3>
+    <div class="steps">
+      <div class="step"><b class="num">1</b><p>No aparelho <strong>principal</strong>, monte atletas, provas e check-in. Depois gere o código e toque em <strong>“Criar sala (principal)”</strong>. Só <strong>um</strong> aparelho cria a sala.</p></div>
+      <div class="step"><b class="num">2</b><p>Nos outros aparelhos, abra o <strong>mesmo endereço</strong>, digite <strong>o mesmo código</strong>, escolha a função do aparelho e toque em <strong>“Entrar na sala”</strong>. Eles recebem atletas, provas e check-in do principal.</p></div>
+      <div class="step"><b class="num">3</b><p>Teste antes da largada: encoste uma pulseira (ou toque TAG-01) num aparelho e confira a etapa mudando nos outros, no Leitor e no Telão.</p></div>
+    </div>
+    <p class="mut small" style="margin:14px 0 0">O principal é a referência inicial e do relógio da sala. Se ele cair, os demais continuam sincronizando entre si; quando ele voltar, recebe o que perdeu. Quem entra na sala <strong>recebe os dados da sala e substitui os deste aparelho</strong> — por isso monte o evento no principal antes de os outros entrarem.</p>
+  </div>
+
+  <div class="card">
+    <h3>Sala do evento</h3>
+    <label class="f" for="sync-room">Código da sala (igual em todos os aparelhos)</label>
+    <input type="text" id="sync-room" class="sync-code" placeholder="EX.: B4-K7PX-9Q2M" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="grid grid2">
+      <div>
+        <label class="f" for="sync-name">Nome deste aparelho</label>
+        <input type="text" id="sync-name" placeholder="Ex.: Celular da largada" autocomplete="off">
+      </div>
+      <div>
+        <label class="f" for="sync-role">Função deste aparelho</label>
+        <select id="sync-role">
+          <option value="principal">Principal (cria a sala)</option>
+          <option value="largada">Largada / Chegada da corrida</option>
+          <option value="entrada">Entrada da zona</option>
+          <option value="saida">Saída da zona</option>
+          <option value="exercicios" selected>Exercícios (leitor automático)</option>
+          <option value="checkin">Check-in das pulseiras</option>
+          <option value="contagem">Juiz — contagem</option>
+          <option value="telao">Telão / mesa de controle</option>
+        </select>
+      </div>
+    </div>
+    <p class="mut small" id="sync-role-hint" style="margin:10px 0 0"></p>
+    <div class="btnrow">
+      <button type="button" class="btn" id="btn-sync-generate">Gerar código</button>
+      <button type="button" class="btn" id="btn-sync-copy">Copiar código</button>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn primary big" id="btn-sync-create">Criar sala (principal)</button>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn warn big" id="btn-sync-join">Entrar na sala e receber os dados</button>
+    </div>
+    <div class="msg" id="sync-msg" role="status"></div>
+    <div id="sync-action"></div>
+
+    <div class="sync-status" id="sync-status-box">
+      <div class="st-title" id="sync-status-title">Desligada</div>
+      <p class="mut" id="sync-status-detail" style="margin:6px 0 0">Este aparelho está trabalhando sozinho. Os dados ficam salvos nele.</p>
+      <div class="stats sync-meta" style="margin-top:14px">
+        <div class="stat"><div class="v" id="sync-devices-count">0</div><div class="l">Aparelhos na sala</div></div>
+        <div class="stat"><div class="v" id="sync-pending-count">0</div><div class="l">Envios pendentes</div></div>
+        <div class="stat"><div class="v" id="sync-last-time" style="font-size:26px;padding-top:6px">—</div><div class="l">Última sincronização</div></div>
+        <div class="stat"><div class="v" id="sync-rev" style="font-size:26px;padding-top:6px">—</div><div class="l">Versão da sala</div></div>
+      </div>
+      <p class="mut small" id="sync-last-event" style="margin:12px 0 0"></p>
+      <p class="mut small" id="sync-clock" style="margin:6px 0 0"></p>
+    </div>
+
+    <h3 style="margin-top:22px">Aparelhos conectados</h3>
+    <ul class="devlist" id="sync-devices"><li class="empty">Nenhum aparelho na sala ainda.</li></ul>
+
+    <div class="btnrow" id="sync-connected-btns" hidden>
+      <button type="button" class="btn" id="btn-sync-push">Enviar estado atual agora</button>
+      <button type="button" class="btn" id="btn-sync-pull">Pedir estado da sala</button>
+      <button type="button" class="btn danger" id="btn-sync-leave">Sair da sala</button>
+    </div>
+    <p class="mut small" style="margin:10px 0 0">“Enviar estado atual” no principal substitui os dados dos outros aparelhos pelos deste — use só para corrigir a sala. “Pedir estado da sala” busca a versão mais recente sem apagar nada aqui.</p>
+  </div>
+
+  <div class="card">
+    <h3>Teste rápido com 2 aparelhos</h3>
+    <p class="mut" style="margin:8px 0 0">1) Principal cria a sala e anota o código. 2) Segundo aparelho entra com o mesmo código — atletas e provas têm que aparecer iguais. 3) Num aparelho, na tela Leitor, toque em <strong>TAG-01</strong>; no outro, a Equipe A tem que avançar de etapa sozinha. 4) Lance contagem num aparelho e confira no outro. 5) Teste a queda: ligue o modo avião num aparelho, registre uma encostada, desligue o modo avião — o registro tem que chegar nos outros sozinho.</p>
+    <p class="mut" style="margin:8px 0 0">Se dois aparelhos registrarem ao mesmo tempo, ou um ficar sem internet e voltar depois, os registros <strong>se juntam</strong> em vez de um apagar o outro. Já <strong>desfazer leitura, reiniciar prova e baixar contagem</strong> devem ser feitos com a sala conectada, aguardando a faixa do topo voltar a “Conectado” sem pendentes, para a correção valer em todos.</p>
+    <p class="mut" style="margin:8px 0 0">No Leitor, cada aparelho mantém o seu modo: <strong>automático</strong> (só encostar, avança na ordem das provas) ou <strong>ponto fixo</strong> (largada/chegada, entrada ou saída). A função escolhida acima já deixa o modo certo neste aparelho, e mudar o modo num aparelho não muda nos outros. A leitura NFC de verdade continua exigindo a página aberta direto no Chrome do Android, sem moldura.</p>
+  </div>
+</section>
+
 <div class="demo-overlay" id="demo-overlay" role="dialog" aria-modal="true" aria-labelledby="demo-title">
   <div class="demo-card demo-wrap">
     <button type="button" class="demo-close" id="demo-close" aria-label="Fechar demonstração">×</button>
@@ -533,9 +649,11 @@ footer{color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);margin
   </div>
 </div>
 
-<footer>Protótipo para teste com 5 tags — dados salvos só neste aparelho. Individual, dupla, trio e quarteto; regra anti-corte: todos encostam em todos os pontos e o trecho só fecha com o último integrante.</footer>
+<footer>Protótipo para teste com 5 tags — dados salvos neste aparelho e, com a sala da tela 9 ativa, sincronizados entre os aparelhos do evento. Individual, dupla, trio e quarteto; regra anti-corte: todos encostam em todos os pontos e o trecho só fecha com o último integrante.</footer>
 </div>
 
+<!-- MQTT.js (script clássico): canal gratuito da sincronização entre aparelhos, sem conta -->
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 "use strict";
 /* ================= estado ================= */
@@ -793,7 +911,12 @@ if(!S.wod || !Array.isArray(S.wod.items)) S.wod = murphWod();
 if(S.wod.scope!=="team" && S.wod.scope!=="athlete") S.wod.scope="athlete";
 S.teams.forEach(function(t){ if(!t.progress || typeof t.progress!=="object") t.progress={}; });
 S.wod.items.forEach(function(it){ if(typeof it.detail!=="string") it.detail=""; });
-function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+function save(opts){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  /* toda alteração local entra na fila da sala (tela 9); save({localOnly:true})
+     é só deste aparelho — ex.: modo do leitor e estado recebido da sala */
+  if(!opts || !opts.localOnly) syncMarkDirty();
+}
 
 /* estado só da sessão */
 var curTab="teste", readerPoint="start", selectedAthlete=null, editingId=null, countTeamId=null;
@@ -902,7 +1025,7 @@ function findByTag(tag){
 }
 function teamElapsed(t,now){
   if(!t.cpTimes.length) return null;
-  return (t.finishedAt||now||Date.now()) - t.cpTimes[0];
+  return (t.finishedAt||now||effectiveNow()) - t.cpTimes[0];
 }
 function currentSegment(t){
   /* em qual exercício/zona a equipe está agora */
@@ -951,7 +1074,7 @@ function setProgress(team,item,newDone){
   var prev=team.progress[item.id]||{done:0,doneAt:null};
   var done=Math.max(0,Math.min(newDone,req>0?req:newDone));
   var doneAt=prev.doneAt||null;
-  if(req>0&&done>=req){ if(!doneAt) doneAt=Date.now(); }
+  if(req>0&&done>=req){ if(!doneAt) doneAt=effectiveNow(); }
   else doneAt=null;
   team.progress[item.id]={done:done,doneAt:doneAt};
   save();
@@ -971,7 +1094,7 @@ function handleTag(tag,source){
   if(curTab==="checkin") return doCheckin(tag,source);
   if(curTab==="leitor")  return doReader(tag,source);
   /* teste e demais telas: registra como leitura de teste */
-  S.testReads.unshift({tag:tag,ts:Date.now(),source:source,ok:true});
+  S.testReads.unshift({tag:tag,ts:effectiveNow(),source:source,ok:true});
   S.testReads=S.testReads.slice(0,60); save();
   feedback("ok"); renderTeste();
   if(curTab!=="teste") switchTab("teste");
@@ -996,7 +1119,7 @@ function doCheckin(tag,source){
 }
 
 function doReader(tag,source){
-  var now=Date.now(), cps=checkpoints();
+  var now=effectiveNow(), cps=checkpoints();
   /* Modo automático (padrão): a tag já está cadastrada no atleta, então
      encostar basta — o sistema identifica quem é e registra a PRÓXIMA
      etapa daquela equipe: largada → entrada da zona → saída da zona → …
@@ -1261,7 +1384,7 @@ function activateNFC(){
     };
     nfcReader.onreadingerror=function(){
       /* tag encostada, mas vazia/sem registro: o Chrome detecta e não entrega código */
-      S.testReads.unshift({tag:"(tag vazia detectada)",ts:Date.now(),source:"NFC",ok:false});
+      S.testReads.unshift({tag:"(tag vazia detectada)",ts:effectiveNow(),source:"NFC",ok:false});
       S.testReads=S.testReads.slice(0,60); save(); feedback("err");
       if(curTab==="teste") renderTeste();
       nfcMsg("err","<strong>Tag detectada, mas vazia</strong> — ela não tem nenhum registro gravado, então o Chrome não entrega o código dela. Grave o registro de teste uma única vez no botão <strong>“Gravar registro de teste numa tag”</strong> abaixo e encoste de novo. Se já gravou, encoste mais devagar, bem no centro da traseira do aparelho.");
@@ -1950,7 +2073,7 @@ function renderReader(){
     b.setAttribute("aria-pressed",on?"true":"false");
     b.onclick=function(){
       S.readerMode=b.getAttribute("data-mode")==="manual"?"manual":"auto";
-      save(); renderReader();
+      save({localOnly:true}); renderReader();
       setConfirm("", S.readerMode==="auto"?"Modo automático":"Ponto fixo",
         S.readerMode==="auto"
           ? "É só encostar a pulseira: largada, entrada e saída de zona seguem sozinhas a lista de provas do dia, exercício por exercício."
@@ -2036,7 +2159,7 @@ function renderTelao(){
     var t0=started.length?Math.min.apply(null,started.map(function(t){return t.cpTimes[0];})):null;
     head.innerHTML="<div class='card' style='text-align:center;padding:22px 16px'>"+
       "<div class='telao-sub'>Bateria "+h+" em prova</div>"+
-      "<div class='telao-clock' data-heat-clock='"+(t0||"")+"'>"+(t0?fmt(Date.now()-t0):"00:00")+"</div>"+
+      "<div class='telao-clock' data-heat-clock='"+(t0||"")+"'>"+(t0?fmt(effectiveNow()-t0):"00:00")+"</div>"+
       "<p class='mut' style='margin:4px 0 0'>"+(t0?"Tempo desde a primeira largada":"Aguardando largada no leitor — é só encostar a pulseira")+"</p></div>";
 
     var alertHtml="";
@@ -2156,6 +2279,807 @@ function renderAudit(){
   }).join(""):"<li class='empty'>Nenhuma passagem registrada ainda. Faça uma leitura na tela Leitor.</li>";
 }
 
+/* ================= sincronização entre aparelhos (tela 9) =================
+   Sala com código, sem custo e sem conta: canal público MQTT (EMQX) via
+   WebSocket seguro. Um aparelho cria a sala como principal e publica o
+   estado do evento; os outros entram com o mesmo código e recebem esse
+   estado. Depois disso, toda alteração local (encostada, check-in,
+   contagem, cadastro, provas, bateria) é publicada para a sala e toda
+   alteração recebida atualiza este aparelho. Sem internet, o registro
+   continua local e a fila é enviada ao reconectar. O modo do leitor
+   (automático/ponto fixo) é de cada aparelho e nunca é sincronizado.
+   Protótipo: o código da sala é a senha — quem tiver o código entra. */
+var SYNC_LS_KEY="prototipo-cronometragem-sync-v1";
+var SYNC_BROKER="wss://broker.emqx.io:8084/mqtt";
+var SYNC_ROLES={
+  principal:{label:"Principal",mode:"auto",point:null,
+    hint:"Principal: cria a sala, é a referência inicial e do relógio. Leitor automático neste aparelho."},
+  largada:{label:"Largada / Chegada",mode:"manual",point:"start",
+    hint:"Largada/Chegada: leitor em ponto fixo — este celular só aceita largada e chegada. A etapa de cada atleta vem da sala."},
+  entrada:{label:"Entrada da zona",mode:"manual",point:"in",
+    hint:"Entrada da zona: leitor em ponto fixo — este celular só aceita entrada da zona (fecha a corrida)."},
+  saida:{label:"Saída da zona",mode:"manual",point:"out",
+    hint:"Saída da zona: leitor em ponto fixo — este celular só aceita saída da zona (fecha a estação)."},
+  exercicios:{label:"Exercícios",mode:"auto",point:null,
+    hint:"Exercícios: leitor automático — é só encostar a pulseira e a etapa avança sozinha, sincronizada com os outros aparelhos."},
+  checkin:{label:"Check-in",mode:"auto",point:null,
+    hint:"Check-in: vincule as pulseiras aqui; o vínculo aparece na hora nos aparelhos do leitor."},
+  contagem:{label:"Juiz — contagem",mode:"auto",point:null,
+    hint:"Contagem: lance as repetições aqui; o telão e o resultado dos outros aparelhos atualizam sozinhos."},
+  telao:{label:"Telão / mesa",mode:"auto",point:null,
+    hint:"Telão/mesa: acompanhe tempos e libere/encerre baterias; tudo o que os leitores registrarem aparece aqui."}
+};
+var sync=(function(){
+  var base={enabled:false,room:"",role:"exercicios",deviceName:"",deviceId:uid()+uid(),
+    isPrincipal:false,rev:0,lastId:null,ancestors:[],pending:0};
+  try{
+    var raw=localStorage.getItem(SYNC_LS_KEY);
+    if(raw){ var saved=JSON.parse(raw);
+      for(var k in base) if(saved[k]!=null) base[k]=saved[k];
+    }
+  }catch(e){}
+  base.client=null; base.status="off"; base.statusDetail="";
+  base.devices={}; base.topicBase=null; base.awaitingAdopt=false;
+  base.createCheck=false; base.pendingRetained=null; base.pendingDecision=null;
+  base.publishTimer=null; base.publishing=false; base.queuedPublish=null;
+  base.clockOffset=0; base.lastSyncAt=null; base.lastEvent="";
+  base.lastChangeAt=0; base.renderDeferred=false; base.leaving=false;
+  base.timers=[]; base.connecting=false; base.everConnected=false; base.cryptoKey=null;
+  return base;
+})();
+function syncPersist(){
+  try{ localStorage.setItem(SYNC_LS_KEY,JSON.stringify({
+    enabled:sync.enabled,room:sync.room,role:sync.role,deviceName:sync.deviceName,
+    deviceId:sync.deviceId,isPrincipal:sync.isPrincipal,rev:sync.rev,
+    lastId:sync.lastId,ancestors:sync.ancestors.slice(-80),pending:sync.pending
+  })); }catch(e){}
+}
+function effectiveNow(){
+  /* relógio da sala: quem não é principal alinha pelo relógio do principal,
+     para largada num aparelho e chegada em outro não brigarem */
+  if(typeof sync==="undefined"||!sync||sync.isPrincipal||!sync.enabled) return Date.now();
+  return Date.now()+(sync.clockOffset||0);
+}
+function syncMarkDirty(){
+  if(typeof sync==="undefined"||!sync) return;
+  sync.lastChangeAt=effectiveNow();
+  if(!sync.enabled) return;
+  sync.pending=(sync.pending||0)+1;
+  syncPersist(); renderSync(); syncSchedulePublish(250);
+}
+function syncSchedulePublish(delay,opts){
+  if(!sync.enabled||sync.awaitingAdopt||sync.createCheck||sync.pendingDecision) return;
+  if(sync.publishTimer) clearTimeout(sync.publishTimer);
+  sync.publishTimer=setTimeout(function(){ sync.publishTimer=null; syncPublish(opts); },delay||250);
+}
+function syncStateForWire(){
+  var st=JSON.parse(JSON.stringify(S));
+  delete st.readerMode; /* modo do leitor é de cada aparelho */
+  st.passages=(st.passages||[]).slice(0,120);
+  var keptSnapshot=false;
+  st.passages.forEach(function(p){
+    if(p.status==="válida"&&p.snapshot&&!keptSnapshot){ keptSnapshot=true; }
+    else delete p.snapshot;
+  });
+  st.testReads=(st.testReads||[]).slice(0,20);
+  return st;
+}
+function syncCanonical(v){
+  if(v==null||typeof v!=="object") return JSON.stringify(v);
+  if(Array.isArray(v)) return "["+v.map(syncCanonical).join(",")+"]";
+  return "{"+Object.keys(v).sort().map(function(k){
+    return JSON.stringify(k)+":"+syncCanonical(v[k]);
+  }).join(",")+"}";
+}
+function syncNormalizeState(st){
+  st=st||{};
+  var out={pairs:st.pairs||2,teams:Array.isArray(st.teams)?st.teams:[],
+    activeHeat:(st.activeHeat==null?null:st.activeHeat),
+    finishedHeats:Array.isArray(st.finishedHeats)?st.finishedHeats:[],
+    passages:Array.isArray(st.passages)?st.passages:[],
+    testReads:Array.isArray(st.testReads)?st.testReads:[],
+    wod:(st.wod&&Array.isArray(st.wod.items))?st.wod:murphWod()};
+  if(out.wod.scope!=="team"&&out.wod.scope!=="athlete") out.wod.scope="athlete";
+  out.wod.items.forEach(function(it){ if(typeof it.detail!=="string") it.detail=""; });
+  out.teams.forEach(function(t){
+    if(!Array.isArray(t.members)) t.members=[];
+    if(!Array.isArray(t.passed)) t.passed=[];
+    if(!Array.isArray(t.cpTimes)) t.cpTimes=[];
+    if(typeof t.cpIndex!=="number") t.cpIndex=0;
+    if(!t.progress||typeof t.progress!=="object") t.progress={};
+  });
+  return out;
+}
+function syncPublish(opts){
+  opts=opts||{};
+  if(!sync.enabled||!sync.client||!sync.topicBase) return;
+  if(sync.awaitingAdopt||sync.createCheck||sync.pendingDecision) return;
+  if(!sync.client.connected){ renderSync(); return; }
+  if(sync.publishing){ sync.queuedPublish=opts; return; }
+  var id=uid()+uid(), pendingAtStart=sync.pending||0;
+  sync.rev=(sync.rev||0)+1;
+  var ancestors=(sync.ancestors||[]).concat([id]).slice(-80);
+  var payload={kind:"crono-state",v:1,id:id,parentId:sync.lastId,ancestors:ancestors,
+    rev:sync.rev,ts:effectiveNow(),origin:sync.deviceId,
+    originName:sync.deviceName||SYNC_ROLES[sync.role].label,role:sync.role,
+    isPrincipal:!!sync.isPrincipal,force:!!opts.force,
+    forceAdoptFor:opts.forceAdoptFor||null,state:syncStateForWire()};
+  var text=JSON.stringify(payload);
+  if(text.length>180000){ /* sala continua leve mesmo com log grande */
+    payload.state.passages=payload.state.passages.slice(0,50);
+    payload.state.testReads=[];
+    text=JSON.stringify(payload);
+  }
+  sync.lastId=id; sync.ancestors=ancestors; syncPersist();
+  sync.publishing=true;
+  var client=sync.client,topic=sync.topicBase+"/state";
+  syncEncryptText(text).then(function(wire){
+    client.publish(topic,wire,{qos:1,retain:true},function(err){
+    sync.publishing=false;
+    if(err){
+      sync.statusDetail="Falha ao enviar para a sala — tentando de novo ao reconectar.";
+      if(sync.pending<1) sync.pending=1;
+    }else{
+      sync.pending=Math.max(0,(sync.pending||0)-pendingAtStart);
+      sync.lastSyncAt=Date.now();
+      sync.lastEvent="Enviado deste aparelho às "+clock(Date.now())+
+        (opts.force?" (estado principal da sala)":"")+".";
+      if(sync.status==="offline"||sync.status==="error") sync.status="online";
+    }
+    syncPersist(); renderSync();
+    var queued=sync.queuedPublish; sync.queuedPublish=null;
+    if(queued||sync.pending>0) syncSchedulePublish(200,queued||undefined);
+    });
+  }).catch(function(){
+    sync.publishing=false;
+    if(sync.pending<1) sync.pending=1;
+    sync.statusDetail="Falha ao preparar o envio para a sala — tentando de novo.";
+    syncPersist(); renderSync(); syncSchedulePublish(1500);
+  });
+  renderSync();
+}
+function syncLatestPassageId(){
+  return (S.passages&&S.passages[0]&&S.passages[0].id)||null;
+}
+function syncApplyState(st,payload,note){
+  var prevLatest=syncLatestPassageId(), rm=S.readerMode;
+  S=syncNormalizeState(JSON.parse(JSON.stringify(st)));
+  S.readerMode=(rm==="manual")?"manual":"auto";
+  if(selectedAthlete&&!S.teams.some(function(t){
+    return t.members.some(function(m){return m.id===selectedAthlete;});
+  })) selectedAthlete=null;
+  sync.rev=Math.max(sync.rev||0,payload.rev||0);
+  sync.lastId=payload.id;
+  sync.ancestors=(payload.ancestors||[]).slice(-80);
+  sync.lastSyncAt=Date.now();
+  var latest=S.passages[0];
+  if(latest&&latest.id!==prevLatest&&payload.origin!==sync.deviceId){
+    sync.lastEvent="Recebido de "+(payload.originName||"outro aparelho")+": "+
+      latest.athlete+" — "+latest.detail+" ("+clock(latest.ts)+").";
+    if(curTab==="leitor"){
+      setConfirm(latest.detail.indexOf("prova concluída")>=0?"closed":"ok",
+        latest.athlete,
+        esc(latest.detail)+"<br><span class='small'>Registrado em outro aparelho ("+
+          esc(payload.originName||"sala")+") e sincronizado para cá.</span>",
+        latest.team);
+    }
+  }else{
+    sync.lastEvent=(note||"Estado da sala atualizado")+" — "+
+      (payload.originName||"outro aparelho")+", "+clock(Date.now())+".";
+  }
+  save({localOnly:true}); syncPersist();
+  syncRenderAllDeferred();
+}
+function syncRenderAllDeferred(){
+  var ae=document.activeElement;
+  var editing=ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&
+    ae.id.indexOf("sync-")!==0;
+  if(editing){ sync.renderDeferred=true; renderSync(); return; }
+  renderAll();
+}
+function syncMergeStates(localSt,remoteSt,payload){
+  /* dois aparelhos registraram ao mesmo tempo (ou um ficou sem internet):
+     junta os registros em vez de um apagar o outro */
+  var remoteNewer=(payload.ts||0)>=(sync.lastChangeAt||0);
+  var base=JSON.parse(JSON.stringify(remoteNewer?remoteSt:localSt));
+  var other=JSON.parse(JSON.stringify(remoteNewer?localSt:remoteSt));
+  base=syncNormalizeState(base); other=syncNormalizeState(other);
+  var otherTeams={};
+  other.teams.forEach(function(t){ otherTeams[t.id]=t; });
+  var seen={};
+  base.teams.forEach(function(t){
+    seen[t.id]=true;
+    var o=otherTeams[t.id]; if(!o) return;
+    var hiCp=Math.max(t.cpIndex||0,o.cpIndex||0);
+    if((t.cpIndex||0)===(o.cpIndex||0)){
+      var union=t.passed.slice();
+      o.passed.forEach(function(id){ if(union.indexOf(id)<0) union.push(id); });
+      t.passed=union;
+    }else if((o.cpIndex||0)>(t.cpIndex||0)){
+      t.passed=o.passed.slice();
+    }
+    t.cpIndex=hiCp;
+    var times=[],len=Math.max(t.cpTimes.length,o.cpTimes.length);
+    for(var i=0;i<len;i++){
+      var a=t.cpTimes[i],b=o.cpTimes[i];
+      times.push(a!=null&&b!=null?Math.min(a,b):(a!=null?a:b));
+    }
+    t.cpTimes=times;
+    t.finishedAt=t.finishedAt&&o.finishedAt?Math.min(t.finishedAt,o.finishedAt)
+      :(t.finishedAt||o.finishedAt||null);
+    var progKeys={};
+    Object.keys(t.progress||{}).forEach(function(k){ progKeys[k]=true; });
+    Object.keys(o.progress||{}).forEach(function(k){ progKeys[k]=true; });
+    Object.keys(progKeys).forEach(function(k){
+      var pa=t.progress[k]||{done:0,doneAt:null},pb=o.progress[k]||{done:0,doneAt:null};
+      var done=Math.max(pa.done||0,pb.done||0),doneAt=null;
+      if(done>0){
+        var winner=(pa.done||0)>=(pb.done||0)?pa:pb,loser=winner===pa?pb:pa;
+        doneAt=winner.doneAt||loser.doneAt||null;
+      }
+      t.progress[k]={done:done,doneAt:doneAt};
+    });
+    var otherMembers={};
+    o.members.forEach(function(m){ otherMembers[m.id]=m; });
+    t.members.forEach(function(m){
+      if(!m.tag&&otherMembers[m.id]&&otherMembers[m.id].tag) m.tag=otherMembers[m.id].tag;
+    });
+  });
+  other.teams.forEach(function(t){ if(!seen[t.id]) base.teams.push(t); });
+  var passSeen={},passages=[];
+  base.passages.concat(other.passages).forEach(function(p){
+    var key=p.id||(p.ts+"|"+p.tag+"|"+p.detail);
+    if(passSeen[key]) return; passSeen[key]=true; passages.push(p);
+  });
+  passages.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+  base.passages=passages.slice(0,160);
+  var readSeen={},reads=[];
+  base.testReads.concat(other.testReads).forEach(function(r){
+    var key=r.tag+"|"+r.ts+"|"+r.source;
+    if(readSeen[key]) return; readSeen[key]=true; reads.push(r);
+  });
+  reads.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+  base.testReads=reads.slice(0,60);
+  var fin=base.finishedHeats.slice();
+  other.finishedHeats.forEach(function(h){ if(fin.indexOf(h)<0) fin.push(h); });
+  base.finishedHeats=fin;
+  if(base.activeHeat==null&&other.activeHeat!=null&&fin.indexOf(other.activeHeat)<0)
+    base.activeHeat=other.activeHeat;
+  if(base.activeHeat!=null&&fin.indexOf(base.activeHeat)>=0&&
+     other.activeHeat!=null&&fin.indexOf(other.activeHeat)<0)
+    base.activeHeat=other.activeHeat;
+  return base;
+}
+function syncHandleRemoteState(payload){
+  if(!payload||payload.kind!=="crono-state"||!payload.state||
+     !Array.isArray(payload.state.teams)) return;
+  if(payload.origin===sync.deviceId) return;
+  if(sync.createCheck){
+    sync.pendingRetained=payload;
+    syncDecideCreate();
+    return;
+  }
+  if(sync.pendingDecision) return;
+  if(sync.awaitingAdopt){
+    sync.awaitingAdopt=false; sync.status="online"; sync.pending=0;
+    syncApplyState(payload.state,payload,"Dados da sala recebidos");
+    showMsg("#sync-msg","ok","<strong>Entrou na sala "+esc(sync.room)+".</strong> Atletas, provas, check-in e tempos vieram do aparelho principal. Daqui em diante, tudo o que registrar aqui aparece nos outros aparelhos — e vice-versa.");
+    feedback("closed"); renderSync();
+    return;
+  }
+  if(payload.force){
+    /* forceAdoptFor (resposta a pedido) NÃO substitui à força: quem já
+       entrou segue o caminho normal (descendente ou junção), para um
+       check-in recém-feito não ser apagado pela resposta do principal */
+    sync.pending=0;
+    syncApplyState(payload.state,payload,"O principal enviou o estado da sala");
+    renderSync(); return;
+  }
+  if(payload.id===sync.lastId||(sync.ancestors||[]).indexOf(payload.id)>=0) return;
+  var descendant=!sync.lastId||(payload.ancestors||[]).indexOf(sync.lastId)>=0;
+  if(descendant&&!(sync.pending>0)){
+    syncApplyState(payload.state,payload,"Atualização recebida");
+    renderSync(); return;
+  }
+  /* registros simultâneos ou fila offline: junta os dois lados e devolve
+     o resultado para a sala convergir no mesmo estado */
+  var localSt=syncStateForWire();
+  var merged=syncMergeStates(localSt,syncNormalizeState(payload.state),payload);
+  var mergedCanon=syncCanonical(merged);
+  var payloadCanon=syncCanonical(syncNormalizeState(payload.state));
+  var unionAnc=(sync.ancestors||[]).slice();
+  (payload.ancestors||[]).forEach(function(id){
+    if(unionAnc.indexOf(id)<0) unionAnc.push(id);
+  });
+  syncApplyState(merged,{id:payload.id,rev:Math.max(sync.rev||0,payload.rev||0),
+    ancestors:unionAnc.slice(-80),origin:payload.origin,
+    originName:payload.originName},"Registros dos aparelhos juntados");
+  if(mergedCanon!==payloadCanon){
+    if(sync.pending<1) sync.pending=1;
+    syncPersist(); syncSchedulePublish(300);
+  }else{
+    sync.pending=0; syncPersist();
+  }
+  renderSync();
+}
+function syncPresencePayload(online){
+  return {deviceId:sync.deviceId,name:sync.deviceName||SYNC_ROLES[sync.role].label,
+    role:sync.role,isPrincipal:!!sync.isPrincipal,online:!!online,ts:Date.now()};
+}
+function syncPublishPresence(online){
+  if(!sync.client||!sync.client.connected||!sync.topicBase) return;
+  var client=sync.client,topic=sync.topicBase+"/presence/"+sync.deviceId;
+  syncEncryptText(JSON.stringify(syncPresencePayload(online))).then(function(wire){
+    if(client.connected) client.publish(topic,wire,{qos:1,retain:true});
+  }).catch(function(){});
+}
+function syncPublishHeartbeat(){
+  if(!sync.isPrincipal||!sync.client||!sync.client.connected||!sync.topicBase) return;
+  var client=sync.client,topic=sync.topicBase+"/heartbeat";
+  syncEncryptText(JSON.stringify({deviceId:sync.deviceId,ts:Date.now()}))
+    .then(function(wire){
+      if(client.connected) client.publish(topic,wire,{qos:0,retain:false});
+    }).catch(function(){});
+}
+function syncPublishRequest(){
+  if(!sync.client||!sync.client.connected||!sync.topicBase) return;
+  var client=sync.client,topic=sync.topicBase+"/request";
+  syncEncryptText(JSON.stringify({from:sync.deviceId,ts:Date.now()}))
+    .then(function(wire){
+      if(client.connected) client.publish(topic,wire,{qos:1,retain:false});
+    }).catch(function(){});
+}
+function syncClearTimers(){
+  sync.timers.forEach(function(t){ clearInterval(t); clearTimeout(t); });
+  sync.timers=[];
+}
+function syncRoomTopic(room){
+  var fallback=function(){
+    var h1=5381,h2=52711,i,c;
+    for(i=0;i<room.length;i++){ c=room.charCodeAt(i);
+      h1=((h1*33)^c)>>>0; h2=((h2*31)^c)>>>0; }
+    return ("0000000"+h1.toString(16)).slice(-8)+("0000000"+h2.toString(16)).slice(-8);
+  };
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){
+    return crypto.subtle.digest("SHA-256",new TextEncoder().encode("crono-sala:"+room))
+      .then(function(buf){
+        return Array.prototype.map.call(new Uint8Array(buf),function(b){
+          return ("0"+b.toString(16)).slice(-2);
+        }).join("").slice(0,32);
+      }).catch(fallback);
+  }
+  return Promise.resolve(fallback());
+}
+function syncNormalizeRoom(v){
+  return String(v||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").replace(/-+/g,"-")
+    .replace(/^-|-$/g,"").slice(0,24);
+}
+function syncB64Encode(buf){
+  var bytes=new Uint8Array(buf),bin="";
+  for(var i=0;i<bytes.length;i+=8192)
+    bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  return btoa(bin);
+}
+function syncB64Decode(b64){
+  var bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+function syncDeriveKey(room){
+  /* o código da sala é a senha: o conteúdo trafega criptografado
+     (AES-GCM) pelo canal público; sem o código, ninguém lê nem injeta */
+  if(!(window.crypto&&crypto.subtle&&window.TextEncoder)) return Promise.resolve(null);
+  return crypto.subtle.importKey("raw",new TextEncoder().encode(room),
+    "PBKDF2",false,["deriveKey"]).then(function(material){
+    return crypto.subtle.deriveKey(
+      {name:"PBKDF2",salt:new TextEncoder().encode("crono-academia-v1"),
+       iterations:100000,hash:"SHA-256"},
+      material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  }).catch(function(){ return null; });
+}
+function syncEncryptText(text){
+  if(!sync.cryptoKey) return Promise.resolve(text);
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},sync.cryptoKey,
+    new TextEncoder().encode(text)).then(function(cipher){
+    return JSON.stringify({kind:"crono-enc",iv:syncB64Encode(iv.buffer),
+      data:syncB64Encode(cipher)});
+  });
+}
+function syncDecryptText(text){
+  var env=null;
+  try{ env=JSON.parse(text); }catch(e){ return Promise.resolve(null); }
+  if(!env||env.kind!=="crono-enc") return Promise.resolve(env);
+  if(!sync.cryptoKey) return Promise.resolve(null);
+  return crypto.subtle.decrypt({name:"AES-GCM",iv:syncB64Decode(env.iv)},
+    sync.cryptoKey,syncB64Decode(env.data)).then(function(plain){
+    return JSON.parse(new TextDecoder().decode(plain));
+  }).catch(function(){ return null; });
+}
+function syncApplyRolePreset(){
+  var preset=SYNC_ROLES[sync.role]||SYNC_ROLES.exercicios;
+  S.readerMode=preset.mode;
+  if(preset.point) readerPoint=preset.point;
+  save({localOnly:true});
+}
+function syncDecideCreate(){
+  if(!sync.createCheck) return;
+  var retained=sync.pendingRetained;
+  if(retained&&syncCanonical(syncNormalizeState(retained.state))!==
+     syncCanonical(syncNormalizeState(syncStateForWire()))){
+    sync.createCheck=false; sync.pendingDecision=retained; sync.status="waiting";
+    showMsg("#sync-msg","err","<strong>Esta sala já tem dados de outro aparelho</strong> ("+
+      esc(retained.originName||"principal")+", versão "+(retained.rev||"?")+"). "+
+      "Se o evento já foi montado lá, receba os dados da sala. Só substitua se este aparelho é o principal certo e os dados da sala são de um teste antigo.");
+    renderSync(); return;
+  }
+  sync.createCheck=false; sync.pendingRetained=null; sync.status="online";
+  syncPublish({force:true});
+  showMsg("#sync-msg","ok","<strong>Sala "+esc(sync.room)+" criada neste aparelho (principal).</strong> Nos outros aparelhos, abra o mesmo endereço, digite o mesmo código e toque em “Entrar na sala”.");
+  feedback("closed"); renderSync();
+}
+function syncConnect(mode){
+  if(sync.connecting) return;
+  var room=syncNormalizeRoom($("#sync-room").value);
+  var role=$("#sync-role").value;
+  var name=$("#sync-name").value.trim();
+  if(room.length<6){
+    showMsg("#sync-msg","err","Código de sala muito curto. Toque em <strong>Gerar código</strong> no principal e digite o mesmo código, igualzinho, nos outros aparelhos.");
+    feedback("err"); return;
+  }
+  if(mode==="join"&&role==="principal"){
+    showMsg("#sync-msg","err","Quem entra não é o principal. Escolha a função deste aparelho (largada, exercícios, telão…) — o principal é o aparelho que criou a sala.");
+    feedback("err"); return;
+  }
+  if(typeof mqtt==="undefined"||!mqtt.connect){
+    sync.status="error";
+    sync.statusDetail="A biblioteca de sincronização não carregou (sem internet ao abrir a página?).";
+    showMsg("#sync-msg","err","<strong>Não consegui carregar o canal de sincronização.</strong> Confira a internet, recarregue a página e tente de novo. Enquanto isso, este aparelho continua registrando localmente.");
+    renderSync(); feedback("err"); return;
+  }
+  if(mode==="create") role="principal";
+  sync.room=room; sync.role=role;
+  sync.deviceName=name||SYNC_ROLES[role].label;
+  sync.isPrincipal=(mode==="create")?true:(mode==="resume"?!!sync.isPrincipal:false);
+  if(sync.isPrincipal) sync.role="principal";
+  $("#sync-room").value=room; $("#sync-role").value=sync.role;
+  $("#sync-name").value=sync.deviceName;
+  syncApplyRolePreset();
+  sync.enabled=true; sync.leaving=false; sync.connecting=true;
+  sync.awaitingAdopt=(mode==="join");
+  sync.createCheck=(mode==="create");
+  sync.pendingRetained=null; sync.pendingDecision=null;
+  sync.status="connecting"; sync.statusDetail="Conectando à sala "+room+"…";
+  syncPersist(); renderSync(); renderReader();
+  showMsg("#sync-msg","info",mode==="create"
+    ?"Criando a sala <strong>"+esc(room)+"</strong> neste aparelho…"
+    :mode==="join"
+      ?"Entrando na sala <strong>"+esc(room)+"</strong> e pedindo os dados ao principal… Não registre neste aparelho até receber."
+      :"Reconectando à sala <strong>"+esc(room)+"</strong>…");
+  Promise.all([syncRoomTopic(room),syncDeriveKey(room)]).then(function(parts){
+    sync.topicBase="crono-academia-v1/"+parts[0];
+    sync.cryptoKey=parts[1];
+    return syncEncryptText(JSON.stringify(syncPresencePayload(false)));
+  }).then(function(willPayload){
+    if(sync.client){ try{ sync.client.end(true); }catch(e){} sync.client=null; }
+    syncClearTimers();
+    var client=mqtt.connect(SYNC_BROKER,{
+      clientId:"crono-"+sync.deviceId+"-"+uid(),clean:true,
+      reconnectPeriod:3000,connectTimeout:12000,keepalive:30,resubscribe:true,
+      will:{topic:sync.topicBase+"/presence/"+sync.deviceId,
+        payload:willPayload,qos:1,retain:true}
+    });
+    sync.client=client;
+    client.on("connect",function(){
+      var first=!sync.everConnected; sync.everConnected=true; sync.connecting=false;
+      sync.status=(sync.awaitingAdopt||sync.createCheck||sync.pendingDecision)
+        ?"waiting":"online";
+      sync.statusDetail="";
+      client.subscribe([sync.topicBase+"/state",sync.topicBase+"/presence/+",
+        sync.topicBase+"/heartbeat",sync.topicBase+"/request"],{qos:1});
+      syncPublishPresence(true);
+      syncPublishHeartbeat();
+      if(first&&mode==="create"){
+        sync.timers.push(setTimeout(syncDecideCreate,2600));
+      }else if(first&&mode==="join"){
+        sync.timers.push(setTimeout(function(){
+          if(sync.awaitingAdopt) syncPublishRequest();
+        },3000));
+        sync.timers.push(setTimeout(function(){
+          if(sync.awaitingAdopt){
+            showMsg("#sync-msg","err","<strong>Ainda não recebi os dados da sala "+esc(sync.room)+".</strong> Confira: o principal criou a sala com este mesmo código? Todos abriram o mesmo endereço? Há internet nos aparelhos? Continuo aguardando — assim que o principal aparecer, os dados chegam sozinhos. Nada foi apagado neste aparelho.");
+            renderSync();
+          }
+        },9000));
+      }else if(sync.pending>0&&!sync.awaitingAdopt&&!sync.createCheck){
+        syncSchedulePublish(first?3000:800);
+      }
+      if(!first&&sync.pending>0) syncSchedulePublish(800);
+      renderSync();
+    });
+    client.on("message",function(topic,payload){
+      var text;
+      try{ text=payload.toString(); }catch(e){ return; }
+      syncDecryptText(text).then(function(data){
+      if(!data) return;
+      if(topic===sync.topicBase+"/state"){
+        syncHandleRemoteState(data);
+      }else if(topic.indexOf(sync.topicBase+"/presence/")===0){
+        if(data&&data.deviceId){ sync.devices[data.deviceId]=data; renderSync(); }
+      }else if(topic===sync.topicBase+"/heartbeat"){
+        if(data&&data.deviceId!==sync.deviceId&&!sync.isPrincipal&&data.ts){
+          var sample=data.ts-Date.now();
+          if(Math.abs(sample)<600000){
+            sync.clockOffset=sync.clockOffset
+              ?Math.round(sync.clockOffset*0.6+sample*0.4):sample;
+            renderSync();
+          }
+        }
+      }else if(topic===sync.topicBase+"/request"){
+        if(sync.isPrincipal&&data&&data.from&&data.from!==sync.deviceId&&
+           !sync.createCheck&&!sync.pendingDecision){
+          syncPublish({forceAdoptFor:data.from});
+        }
+      }
+      }).catch(function(){});
+    });
+    client.on("offline",function(){
+      if(sync.leaving||!sync.enabled) return;
+      sync.connecting=false; sync.status="offline";
+      sync.statusDetail="Sem conexão com a sala — registrando neste aparelho.";
+      renderSync();
+    });
+    client.on("close",function(){
+      if(sync.leaving||!sync.enabled) return;
+      if(sync.status!=="offline"){ sync.status="offline"; renderSync(); }
+    });
+    client.on("error",function(err){
+      if(sync.leaving||!sync.enabled) return;
+      sync.statusDetail="Canal da sala indisponível no momento ("+
+        esc((err&&err.message)||"erro de conexão")+"). Tentando de novo sozinho…";
+      if(!sync.everConnected) sync.status="offline";
+      renderSync();
+    });
+    sync.timers.push(setInterval(function(){
+      syncPublishPresence(true); syncPublishHeartbeat(); renderSync();
+    },20000));
+    sync.timers.push(setTimeout(function(){
+      if(sync.status==="connecting"){
+        sync.status="offline"; sync.connecting=false;
+        sync.statusDetail="Ainda tentando conectar à sala — confira a internet. O registro local continua funcionando.";
+        renderSync();
+      }
+    },15000));
+  });
+}
+function syncLeave(){
+  sync.leaving=true; sync.enabled=false; sync.awaitingAdopt=false;
+  sync.createCheck=false; sync.pendingDecision=null; sync.pendingRetained=null;
+  syncClearTimers();
+  if(sync.publishTimer){ clearTimeout(sync.publishTimer); sync.publishTimer=null; }
+  var client=sync.client; sync.client=null;
+  if(client&&sync.topicBase){
+    try{
+      if(client.connected){
+        var topic=sync.topicBase+"/presence/"+sync.deviceId;
+        syncEncryptText(JSON.stringify(syncPresencePayload(false))).then(function(wire){
+          client.publish(topic,wire,{qos:1,retain:true},
+            function(){ try{ client.end(true); }catch(e){} });
+        }).catch(function(){ try{ client.end(true); }catch(e){} });
+      }else client.end(true);
+    }catch(e){}
+  }
+  sync.devices={}; sync.status="off"; sync.statusDetail="";
+  syncPersist();
+  showMsg("#sync-msg","info","Você saiu da sala <strong>"+esc(sync.room)+"</strong>. Os dados continuam salvos neste aparelho; para voltar, toque em “Entrar na sala” com o mesmo código.");
+  renderSync();
+}
+function syncOnlineDevices(){
+  var now=Date.now();
+  return Object.keys(sync.devices).map(function(id){ return sync.devices[id]; })
+    .filter(function(d){ return d.online&&(now-(d.ts||0))<90000; })
+    .sort(function(a,b){
+      if(!!b.isPrincipal!==!!a.isPrincipal) return b.isPrincipal?1:-1;
+      return String(a.name).localeCompare(String(b.name));
+    });
+}
+function renderSync(){
+  var strip=$("#sync-strip-txt"); if(!strip) return;
+  var devices=syncOnlineDevices();
+  var dot=$("#sync-dot"),box=$("#sync-status-box");
+  var titles={off:"Desligada",connecting:"Conectando…",online:"Conectado",
+    waiting:"Aguardando a sala",offline:"Sem conexão",error:"Erro de sincronização"};
+  var detail=sync.statusDetail||"";
+  if(sync.status==="off")
+    detail="Este aparelho está trabalhando sozinho. Os dados ficam salvos nele.";
+  else if(sync.status==="online")
+    detail="Sala "+sync.room+" · "+(sync.isPrincipal?"este aparelho é o principal":"conectado ao principal")+
+      " · encostadas, check-in e contagem propagam para todos.";
+  else if(sync.status==="waiting"&&sync.awaitingAdopt)
+    detail="Conectado ao canal, aguardando os dados do aparelho principal da sala "+sync.room+".";
+  else if(sync.status==="waiting"&&sync.pendingDecision)
+    detail="A sala "+sync.room+" já tinha dados. Escolha abaixo: receber os dados da sala ou substituir pelos deste aparelho.";
+  else if(sync.status==="offline")
+    detail=(detail||"Sem conexão com a sala "+sync.room+".")+
+      " Registrando neste aparelho"+(sync.pending>0?" — "+sync.pending+" envio(s) pendente(s), sincroniza ao reconectar.":".");
+  $("#sync-status-title").textContent=titles[sync.status]||sync.status;
+  $("#sync-status-detail").textContent=detail;
+  box.className="sync-status"+(sync.status==="online"?" online"
+    :(sync.status==="waiting"||sync.status==="connecting")?" waiting"
+    :(sync.status==="offline"||sync.status==="error")?" offline":"");
+  dot.className="dot"+(sync.status==="online"?" on"
+    :(sync.status==="waiting"||sync.status==="connecting")?" amber"
+    :(sync.status==="offline"||sync.status==="error")?" red":"");
+  strip.innerHTML=sync.status==="off"
+    ?"Sincronização desligada — só neste aparelho"
+    :"<b>"+esc(titles[sync.status]||"")+"</b> · sala "+esc(sync.room)+
+      " · "+devices.length+" aparelho(s)"+
+      (sync.pending>0?" · "+sync.pending+" pendente(s)":"");
+  $("#btn-goto-sync").textContent=sync.enabled?"Sala "+sync.room:"Sincronizar";
+  $("#sync-devices-count").textContent=devices.length;
+  $("#sync-pending-count").textContent=sync.pending||0;
+  $("#sync-last-time").textContent=sync.lastSyncAt?clock(sync.lastSyncAt):"—";
+  $("#sync-rev").textContent=sync.rev?("v"+sync.rev):"—";
+  $("#sync-last-event").textContent=sync.lastEvent||"";
+  $("#sync-clock").textContent=!sync.enabled?""
+    :sync.isPrincipal?"Relógio de referência da sala: este aparelho (principal)."
+    :Math.abs(sync.clockOffset)>=1000
+      ?"Relógio ajustado pela sala: "+(sync.clockOffset>0?"+":"")+
+        (sync.clockOffset/1000).toFixed(1).replace(".",",")+
+        " s em relação ao relógio deste aparelho."
+      :"Relógio alinhado com o aparelho principal.";
+  $("#sync-devices").innerHTML=devices.length?devices.map(function(d){
+    var ago=Math.max(0,Math.round((Date.now()-(d.ts||Date.now()))/1000));
+    return "<li><span><strong>"+esc(d.name||"Aparelho")+"</strong> "+
+      "<span class='mut small'>"+esc((SYNC_ROLES[d.role]||{}).label||d.role||"")+"</span></span>"+
+      "<span>"+(d.isPrincipal?"<span class='pill lime'>principal</span> ":"")+
+      (d.deviceId===sync.deviceId?"<span class='pill ok'>este aparelho</span> ":"")+
+      "<span class='mut small'>visto há "+ago+" s</span></span></li>";
+  }).join(""):"<li class='empty'>Nenhum aparelho na sala ainda.</li>";
+  var roomIn=$("#sync-room"),nameIn=$("#sync-name"),roleIn=$("#sync-role");
+  if(document.activeElement!==roomIn&&sync.room) roomIn.value=sync.room;
+  if(document.activeElement!==nameIn&&sync.deviceName) nameIn.value=sync.deviceName;
+  if(document.activeElement!==roleIn&&sync.role) roleIn.value=sync.role;
+  roomIn.disabled=!!sync.enabled;
+  $("#btn-sync-generate").disabled=!!sync.enabled;
+  $("#btn-sync-create").disabled=!!sync.enabled;
+  $("#btn-sync-join").disabled=!!sync.enabled;
+  $("#sync-connected-btns").hidden=!sync.enabled;
+  $("#sync-role-hint").textContent=(SYNC_ROLES[roleIn.value]||{}).hint||"";
+  var action=$("#sync-action");
+  if(sync.pendingDecision){
+    action.innerHTML="<div class='btnrow'>"+
+      "<button type='button' class='btn primary' id='btn-sync-adopt-existing'>Receber os dados da sala</button>"+
+      "<button type='button' class='btn danger' id='btn-sync-overwrite'>Substituir pelos deste aparelho</button></div>";
+    $("#btn-sync-adopt-existing").onclick=function(){
+      var payload=sync.pendingDecision;
+      sync.pendingDecision=null; sync.pendingRetained=null;
+      sync.isPrincipal=false; sync.role="exercicios"; $("#sync-role").value="exercicios";
+      syncApplyRolePreset(); sync.status="online"; sync.pending=0; syncPersist();
+      syncApplyState(payload.state,payload,"Dados da sala recebidos");
+      showMsg("#sync-msg","ok","<strong>Entrou na sala "+esc(sync.room)+" existente.</strong> Este aparelho não é o principal; escolha a função dele acima (largada, exercícios, telão…).");
+      renderSync(); renderReader();
+    };
+    $("#btn-sync-overwrite").onclick=function(){
+      sync.pendingDecision=null; sync.pendingRetained=null;
+      sync.isPrincipal=true; sync.role="principal"; sync.status="online"; syncPersist();
+      syncPublish({force:true});
+      showMsg("#sync-msg","ok","<strong>Sala "+esc(sync.room)+" substituída pelos dados deste aparelho (principal).</strong> Os outros aparelhos recebem esta versão.");
+      renderSync();
+    };
+  }else action.innerHTML="";
+}
+function syncInit(){
+  $("#btn-goto-sync").onclick=function(){ switchTab("sync"); };
+  $("#btn-sync-generate").onclick=function(){
+    var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",code="B4-";
+    for(var i=0;i<4;i++) code+=chars[Math.floor(Math.random()*chars.length)];
+    code+="-";
+    for(var j=0;j<4;j++) code+=chars[Math.floor(Math.random()*chars.length)];
+    $("#sync-room").value=code;
+    showMsg("#sync-msg","info","Código gerado: <strong>"+esc(code)+"</strong>. Crie a sala neste aparelho e digite o mesmo código nos outros. Não poste o código em lugar público.");
+  };
+  $("#btn-sync-copy").onclick=function(){
+    var code=syncNormalizeRoom($("#sync-room").value);
+    if(!code){ showMsg("#sync-msg","err","Gere ou digite o código da sala primeiro."); return; }
+    function done(){ showMsg("#sync-msg","ok","Código <strong>"+esc(code)+"</strong> copiado — cole ou dite igualzinho nos outros aparelhos."); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(done).catch(function(){
+        showMsg("#sync-msg","info","Código da sala: <strong>"+esc(code)+"</strong>");
+      });
+    }else showMsg("#sync-msg","info","Código da sala: <strong>"+esc(code)+"</strong>");
+  };
+  $("#btn-sync-create").onclick=function(){ syncConnect("create"); };
+  $("#btn-sync-join").onclick=function(){
+    if(S.passages.length&&!confirmArm.syncJoin){
+      confirmArm.syncJoin=true;
+      this.textContent="Confirmar: entrar e substituir os dados deste aparelho?";
+      showMsg("#sync-msg","err","Este aparelho já tem <strong>"+S.passages.length+" registro(s)</strong> de passagem. Ao entrar, ele recebe os dados da sala e <strong>substitui os daqui</strong>. Toque de novo para confirmar — ou crie a sala neste aparelho, se ele é o principal.");
+      var btn=this;
+      setTimeout(function(){ confirmArm.syncJoin=false;
+        btn.textContent="Entrar na sala e receber os dados"; },5000);
+      return;
+    }
+    confirmArm.syncJoin=false;
+    this.textContent="Entrar na sala e receber os dados";
+    syncConnect("join");
+  };
+  $("#btn-sync-leave").onclick=syncLeave;
+  $("#btn-sync-push").onclick=function(){
+    if(!sync.client||!sync.client.connected){
+      showMsg("#sync-msg","err","Sem conexão com a sala agora. O envio acontece sozinho ao reconectar."); return;
+    }
+    if(sync.isPrincipal&&!confirmArm.syncPush){
+      confirmArm.syncPush=true;
+      this.textContent="Confirmar: substituir os dados dos outros aparelhos?";
+      var btn=this;
+      setTimeout(function(){ confirmArm.syncPush=false;
+        btn.textContent="Enviar estado atual agora"; },5000);
+      return;
+    }
+    confirmArm.syncPush=false;
+    this.textContent="Enviar estado atual agora";
+    syncPublish({force:!!sync.isPrincipal});
+    showMsg("#sync-msg","ok",sync.isPrincipal
+      ?"Estado deste aparelho enviado como referência da sala."
+      :"Estado atual enviado para a sala.");
+  };
+  $("#btn-sync-pull").onclick=function(){
+    if(!sync.client||!sync.client.connected){
+      showMsg("#sync-msg","err","Sem conexão com a sala agora. Assim que reconectar, a versão mais recente chega sozinha."); return;
+    }
+    sync.client.subscribe(sync.topicBase+"/state",{qos:1});
+    syncPublishRequest();
+    showMsg("#sync-msg","info","Pedindo a versão mais recente da sala…");
+  };
+  $("#sync-room").addEventListener("input",function(){
+    this.value=syncNormalizeRoom(this.value);
+  });
+  $("#sync-role").addEventListener("change",function(){
+    sync.role=this.value;
+    if(sync.enabled&&sync.isPrincipal&&this.value!=="principal"){
+      /* principal continua principal enquanto estiver na sala */
+      sync.role="principal"; this.value="principal";
+      showMsg("#sync-msg","info","Este aparelho é o <strong>principal</strong> da sala. Para mudar a função dele, saia da sala e entre de novo com outra função.");
+    }
+    syncApplyRolePreset(); syncPersist(); syncPublishPresence(true);
+    renderSync(); renderReader();
+  });
+  $("#sync-name").addEventListener("change",function(){
+    sync.deviceName=this.value.trim()||SYNC_ROLES[sync.role].label;
+    this.value=sync.deviceName;
+    syncPersist(); syncPublishPresence(true); renderSync();
+  });
+  document.addEventListener("focusout",function(){
+    if(sync.renderDeferred){
+      setTimeout(function(){
+        var ae=document.activeElement;
+        if(!ae||!/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){
+          sync.renderDeferred=false; renderAll();
+        }
+      },50);
+    }
+  });
+  window.addEventListener("offline",function(){
+    if(sync.enabled){ sync.status="offline";
+      sync.statusDetail="Internet caiu neste aparelho — registrando localmente.";
+      renderSync(); }
+  });
+  window.addEventListener("online",function(){
+    if(sync.enabled&&(!sync.client||!sync.client.connected)&&!sync.connecting){
+      sync.everConnected=false; syncConnect("resume");
+    }
+  });
+  if(sync.room) $("#sync-room").value=sync.room;
+  if(sync.deviceName) $("#sync-name").value=sync.deviceName;
+  if(sync.role) $("#sync-role").value=sync.role;
+  renderSync();
+  if(sync.enabled&&sync.room){
+    syncApplyRolePreset();
+    syncConnect("resume");
+  }
+}
+
 /* ================= navegação ================= */
 function switchTab(tab){
   curTab=tab;
@@ -2169,7 +3093,7 @@ function switchTab(tab){
   window.scrollTo({top:0});
 }
 function renderAll(){
-  renderTeste(); renderEquipes(); renderProvas(); renderCheckin(); renderReader(); renderContagem(); renderTelao(); renderResultado();
+  renderTeste(); renderEquipes(); renderProvas(); renderCheckin(); renderReader(); renderContagem(); renderTelao(); renderResultado(); renderSync();
 }
 
 /* ================= eventos ================= */
@@ -2228,9 +3152,9 @@ $("#team-form").onsubmit=function(ev){
   save(); renderAll();
 };
 $("#btn-reset-race").onclick=function(){ resetRace(); renderAll(); };
-$("#btn-examples").onclick=function(){ S=exampleState(); selectedAthlete=null; cancelEdit(); save(); renderAll(); };
+$("#btn-examples").onclick=function(){ var rm=S.readerMode; S=exampleState(); S.readerMode=rm; selectedAthlete=null; cancelEdit(); save(); renderAll(); };
 $("#btn-clear-all").onclick=function(){
-  if(confirmArm.clear){ S={pairs:S.pairs,teams:[],activeHeat:null,finishedHeats:[],passages:[],testReads:S.testReads,wod:S.wod};
+  if(confirmArm.clear){ S={pairs:S.pairs,teams:[],activeHeat:null,finishedHeats:[],passages:[],testReads:S.testReads,wod:S.wod,readerMode:S.readerMode};
     selectedAthlete=null; confirmArm.clear=false; save(); renderAll(); }
   else{ confirmArm.clear=true; this.textContent="Confirmar: apagar atletas, equipes e tempos? (provas ficam)";
     var btn=this; setTimeout(function(){confirmArm.clear=false;btn.textContent="Limpar tudo e cadastrar do zero";},4000); }
@@ -2349,7 +3273,7 @@ $("#btn-copy").onclick=function(){
 
 /* cronômetros ao vivo sem redesenhar a tela */
 setInterval(function(){
-  var now=Date.now();
+  var now=effectiveNow();
   Array.prototype.forEach.call(document.querySelectorAll("[data-team-timer]"),function(el){
     var t=S.teams.filter(function(x){return x.id===el.getAttribute("data-team-timer");})[0];
     if(!t)return; var v=teamElapsed(t,now); el.textContent=v==null?"--:--":fmt(v);
@@ -2362,8 +3286,9 @@ setInterval(function(){
 
 /* início */
 memberInputs(2,null);
-save();
+save({localOnly:true});
 renderAll();
+syncInit();
 </script>
 </body>
 </html>
